@@ -139,7 +139,7 @@
     .status-bar code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
-      word-break: break-all;
+      overflow-wrap: break-word;
     }
 
     .status-close {
@@ -439,6 +439,11 @@
       border-color: var(--day1);
     }
 
+    .flag-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     /* === TAB 2: NOTE CANVAS === */
     .note-canvas {
       flex: 1;
@@ -644,6 +649,11 @@
       color: var(--day1);
     }
 
+    .dock-btn.pin-on .flag-dot {
+      background: var(--day1);
+      border-color: var(--day1);
+    }
+
     .dock-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .dock-summary {
@@ -669,7 +679,7 @@
       <button class="status-close" type="button" aria-label="ปิด" onclick="hideBar('errBar')">×</button>
     </div>
     <div id="previewBar" class="status-bar preview" aria-live="polite">
-      <div><span style="margin-right:6px;">ไม่ได้เปิดใน LINE ก๊อปไปส่งเองนะ:</span><code id="previewCmd"></code></div>
+      <div><span style="margin-right:6px;">นอก LINE ก๊อปส่งเอง:</span><code id="previewCmd"></code></div>
       <button class="status-close" type="button" aria-label="ปิด" onclick="hideBar('previewBar')">×</button>
     </div>
 
@@ -944,7 +954,7 @@
       if (!isAllDay) parts.push($('evStart').value + '-' + $('evEnd').value);
       parts.push(title);
       if (loc) parts.push('@' + loc);
-      if (isImportant) parts.push('!');
+      if (!isAllDay && isImportant) parts.push('!');
       return parts.join(' ');
     }
 
@@ -990,6 +1000,14 @@
         btn.classList.toggle('active', !isAllDay && activeDurationMins === m);
       });
       $('btnAllDay').classList.toggle('active', isAllDay);
+
+      // A3: all-day events cannot have 1h alert
+      if (isAllDay && isImportant) {
+        isImportant = false;
+      }
+      $('btnImportant').disabled = isAllDay;
+      $('btnImportant').classList.toggle('active', !isAllDay && isImportant);
+      $('btnImportant').setAttribute('aria-pressed', String(!isAllDay && isImportant));
 
       // Conflict warning
       const conflict = detectConflict(iso, start, end, isAllDay);
@@ -1188,6 +1206,7 @@
     });
 
     $('btnImportant').addEventListener('click', () => {
+      if (isAllDay) return;
       isImportant = !isImportant;
       $('btnImportant').classList.toggle('active', isImportant);
       $('btnImportant').setAttribute('aria-pressed', String(isImportant));
@@ -1234,7 +1253,7 @@
 
     $('btnSubmitNote').addEventListener('click', () => {
       const txt = cleanLine($('noteText').value);
-      if (!txt) { $('noteText').focus(); return showErr('ยังไม่ได้พิมพ์อะไรเลยนะ'); }
+      if (!txt) { $('noteText').focus(); return showErr('ยังไม่ได้พิมพ์อะไรเลย'); }
       sendCommand((isNotePinned ? 'ปักหมุด ' : 'จด ') + txt, $('btnSubmitNote'));
     });
 
