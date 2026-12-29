@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>สมมิ้ลค์</title>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>window.liffLoadFailed = false;</script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer onerror="window.liffLoadFailed = true;"></script>
   <style>
     :root {
       --paper: #FAF9F5;
-      --paper-tint: #F2F0E8;
-      --line: #DDD9CE;
+      --paper-tint: #F1EFE8;
+      --line: #E2DFD6;
       --ink: #141413;
       --ink-2: #575650;
       --ink-3: #66645C;
@@ -161,7 +162,8 @@
       background: var(--paper);
       border: 1px solid var(--ink);
       border-radius: 2px;
-      padding: 4px 8px;
+      min-height: 34px;
+      padding: 6px 10px;
       font-family: inherit;
       font-size: 11px;
       font-weight: 700;
@@ -181,11 +183,16 @@
       background: none;
       border: none;
       color: inherit;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
-      padding: 0 4px;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0 6px;
       cursor: pointer;
       line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* === TAB 1: EVENT LEDGER === */
@@ -752,7 +759,8 @@
       background: var(--paper);
       border: 1px solid var(--ink);
       border-radius: 2px;
-      padding: 5px 10px;
+      min-height: 36px;
+      padding: 7px 12px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
@@ -779,6 +787,9 @@
       background: var(--paper);
       border: none;
       border-right: 1px solid var(--line);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       padding: 11px 2px;
       font-family: inherit;
       font-size: 12px;
@@ -1043,7 +1054,7 @@
 
       <div class="dock cols-2">
         <button id="btnCheckInChat" class="dock-btn" type="button">ดูนัดในแชท</button>
-        <button id="btnJumpToEvent" class="dock-btn primary center" type="button">ลงนัดวันนี้</button>
+        <button id="btnJumpToEvent" class="dock-btn primary center" type="button">ลงนัดวันเลือก</button>
       </div>
     </section>
   </div>
@@ -1064,6 +1075,8 @@
 
     let isLiffReady = false;
     let isInLineClient = false;
+    let liffInitPromise = null;
+    let closeFallbackTimer = null;
     let isAllDay = false;
     let isImportant = false;
     let repeatMode = 'NONE';
@@ -1424,7 +1437,7 @@
 
       if (!isAllDay) {
         parts.push($('evStart').value + '-' + $('evEnd').value);
-      } else if (/^(?:ทั้งวัน(?:\s|$)|\d{1,2}[:.]\d{2})/.test(title)) {
+      } else {
         parts.push('ทั้งวัน');
       }
       parts.push(title);
@@ -1455,13 +1468,18 @@
       // Duration strip active state
       document.querySelectorAll('.dur-btn[data-dur]').forEach(btn => {
         const m = Number(btn.getAttribute('data-dur'));
-        btn.classList.toggle('active', !isAllDay && activeDurationMins === m);
+        const active = !isAllDay && activeDurationMins === m;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
       $('btnAllDay').classList.toggle('active', isAllDay);
+      $('btnAllDay').setAttribute('aria-pressed', String(isAllDay));
 
       // Repeat strip active state
       document.querySelectorAll('.rep-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-rep') === repeatMode);
+        const active = btn.getAttribute('data-rep') === repeatMode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
 
       // A3: all-day events cannot have 1h alert
@@ -1477,7 +1495,10 @@
         $('evDayBig').textContent = '--';
         $('evMonthYear').textContent = 'ยังไม่เลือกวัน';
         $('evDow').textContent = 'แตะเพื่อเลือก';
-        document.querySelectorAll('.qday-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.qday-btn').forEach(btn => {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        });
         $('evShiftReadout').className = 'shift-readout off';
         $('evShiftStamp').className = 'stamp off';
         $('evShiftStamp').textContent = '--';
@@ -1532,7 +1553,9 @@
       const base = todayIso();
       document.querySelectorAll('.qday-btn').forEach(btn => {
         const off = Number(btn.getAttribute('data-offset'));
-        btn.classList.toggle('active', repeatMode !== 'MONTH_END' && addDaysIso(base, off) === effectiveShiftIso);
+        const active = repeatMode !== 'MONTH_END' && addDaysIso(base, off) === effectiveShiftIso;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
 
       // Shift stamp (ใช้ effectiveShiftIso เดียวกับ detectConflict)
@@ -1709,12 +1732,35 @@
       }
       const activeOvrKey = s.isOverridden ? s.overrideCode : 'RESET';
       document.querySelectorAll('.ovr-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-ovr') === activeOvrKey);
+        const active = btn.getAttribute('data-ovr') === activeOvrKey;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
+    }
+
+    function clearCloseFallbackTimer() {
+      if (closeFallbackTimer) {
+        clearTimeout(closeFallbackTimer);
+        closeFallbackTimer = null;
+      }
+    }
+
+    function mapLiffError(err, kind) {
+      const msg = String((err && err.message) ? err.message : (err || '')).toLowerCase();
+      if (/context|inclient|isnot.*client|chat.*room|external/.test(msg)) {
+        return 'เปิดผ่านแชท LINE ก่อนนะถึงจะส่งได้';
+      }
+      if (/permission|scope|denied|forbidden|403|chat_message\.write/.test(msg)) {
+        return 'ยังไม่ได้อนุญาตให้ส่งข้อความเข้าแชทนะ';
+      }
+      return kind === 'init'
+        ? 'ต่อ LINE ไม่ติด ลองเปิดใหม่อีกรอบนะ'
+        : 'ส่งไม่ผ่าน ลองใหม่อีกรอบนะ';
     }
 
     // === Tabs ===
     function switchTab(name) {
+      clearCloseFallbackTimer();
       document.querySelectorAll('.nav-btn').forEach(b => {
         const on = b.getAttribute('data-tab') === name;
         b.classList.toggle('active', on);
@@ -1734,6 +1780,7 @@
     // === Send Command via LIFF ===
     async function sendCommand(cmd, btn, opts) {
       const o = opts || {};
+      clearCloseFallbackTimer();
       hideBar('errBar');
       hideBar('previewBar');
       hideBar('infoBar');
@@ -1743,7 +1790,31 @@
         return false;
       }
 
-      if (!isInLineClient || !isLiffReady) {
+      const eventLabelEl = btn.id === 'btnSubmitEvent' ? $('btnSubmitEventLabel') : null;
+      const origLabel = eventLabelEl ? eventLabelEl.textContent : btn.textContent;
+      const setBtnLabel = txt => {
+        if (eventLabelEl) eventLabelEl.textContent = txt;
+        else btn.textContent = txt;
+      };
+      const restoreBtn = () => {
+        delete btn.dataset.sending;
+        btn.disabled = false;
+        setBtnLabel(origLabel);
+        if (btn.id === 'btnSyncShift') renderCalendar();
+      };
+
+      if (liffInitPromise && !isLiffReady && !window.liffLoadFailed) {
+        btn.dataset.sending = '1';
+        btn.disabled = true;
+        setBtnLabel('เชื่อม LINE…');
+        try {
+          await liffInitPromise;
+        } catch (_) {}
+      }
+
+      if (window.liffLoadFailed) {
+        restoreBtn();
+        showErr('โหลด LINE ไม่ขึ้น ก๊อปคำสั่งส่งเองก่อนนะ');
         $('previewCmd').textContent = cmd;
         if (previewCopyTimer) {
           clearTimeout(previewCopyTimer);
@@ -1755,25 +1826,22 @@
         return false;
       }
 
-      const eventLabelEl = btn.id === 'btnSubmitEvent' ? $('btnSubmitEventLabel') : null;
-      const origLabel = eventLabelEl ? eventLabelEl.textContent : btn.textContent;
-      const restoreBtn = () => {
-        delete btn.dataset.sending;
-        btn.disabled = false;
-        if (eventLabelEl) {
-          eventLabelEl.textContent = origLabel;
-        } else {
-          btn.textContent = origLabel;
+      if (!isInLineClient || !isLiffReady) {
+        restoreBtn();
+        $('previewCmd').textContent = cmd;
+        if (previewCopyTimer) {
+          clearTimeout(previewCopyTimer);
+          previewCopyTimer = null;
         }
-        if (btn.id === 'btnSyncShift') renderCalendar();
-      };
+        $('btnCopyPreview').textContent = 'คัดลอก';
+        $('btnCopyPreview').classList.remove('copied');
+        $('previewBar').classList.add('show');
+        return false;
+      }
+
       btn.dataset.sending = '1';
       btn.disabled = true;
-      if (eventLabelEl) {
-        eventLabelEl.textContent = 'ส่งอยู่…';
-      } else {
-        btn.textContent = 'ส่งอยู่…';
-      }
+      setBtnLabel('ส่งอยู่…');
 
       try {
         await liff.sendMessages([{ type: 'text', text: cmd }]);
@@ -1783,7 +1851,8 @@
           if (typeof liff !== 'undefined' && typeof liff.closeWindow === 'function') {
             liff.closeWindow();
           }
-          setTimeout(() => {
+          closeFallbackTimer = setTimeout(() => {
+            closeFallbackTimer = null;
             restoreBtn();
             showInfo('ส่งเข้าแชทแล้ว');
           }, 1200);
@@ -1791,7 +1860,7 @@
         return true;
       } catch (err) {
         restoreBtn();
-        showErr('ส่งไม่ผ่าน ลองใหม่อีกที: ' + (err && err.message ? err.message : String(err)));
+        showErr(mapLiffError(err, 'send'));
         return false;
       }
     }
@@ -1893,18 +1962,24 @@
       const prevSearch = window.location.search;
       applyLaunchParams(readLaunchParams());
 
-      if (!LIFF_ID || LIFF_ID === 'YOUR_LIFF_ID' || typeof liff === 'undefined') return;
+      if (!LIFF_ID || LIFF_ID === 'YOUR_LIFF_ID') return;
+      if (window.liffLoadFailed || typeof liff === 'undefined') {
+        if (window.liffLoadFailed) {
+          showErr('โหลด LINE ไม่ขึ้น ก๊อปคำสั่งส่งเองก่อนนะ');
+        }
+        return;
+      }
 
-      try {
-        await liff.init({ liffId: LIFF_ID });
+      liffInitPromise = liff.init({ liffId: LIFF_ID }).then(() => {
         isLiffReady = true;
         isInLineClient = liff.isInClient();
         if (window.location.search !== prevSearch && !userTouchedLaunchState) {
           applyLaunchParams(readLaunchParams());
         }
-      } catch (err) {
-        showErr('ต่อ LINE ไม่ติด: ' + (err && err.message ? err.message : String(err)));
-      }
+      }).catch(err => {
+        showErr(mapLiffError(err, 'init'));
+      });
+      await liffInitPromise;
     }
 
     // === Events ===
@@ -1958,6 +2033,7 @@
 
     document.querySelectorAll('.rep-btn').forEach(b => {
       b.addEventListener('click', () => {
+        userTouchedLaunchState = true;
         repeatMode = b.getAttribute('data-rep') || 'NONE';
         refreshEventUi();
       });
@@ -2032,6 +2108,7 @@
 
     $('calPrev').addEventListener('click', () => {
       if (calViewYear < 2000 || (calViewYear === 2000 && calViewMonth <= 0)) return;
+      userTouchedLaunchState = true;
       calViewMonth -= 1;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
       syncSelectedCheckToViewMonth();
@@ -2040,6 +2117,7 @@
 
     $('calNext').addEventListener('click', () => {
       if (calViewYear > 2100 || (calViewYear === 2100 && calViewMonth >= 11)) return;
+      userTouchedLaunchState = true;
       calViewMonth += 1;
       if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
       syncSelectedCheckToViewMonth();
@@ -2047,6 +2125,7 @@
     });
 
     $('calToday').addEventListener('click', () => {
+      userTouchedLaunchState = true;
       const p = getBangkokNow();
       calViewYear = p.y;
       calViewMonth = p.m - 1;
@@ -2057,6 +2136,7 @@
     document.querySelectorAll('.ovr-btn').forEach(b => {
       b.addEventListener('click', () => {
         if (!selectedCheckIso) return;
+        userTouchedLaunchState = true;
         setShiftOverride(selectedCheckIso, b.getAttribute('data-ovr'));
         renderCalendar();
         refreshEventUi();
@@ -2102,10 +2182,20 @@
         if (remaining > 0) {
           showInfo('ซิงก์แล้ว ' + batchKeys.length + ' วัน · เหลืออีก ' + remaining + ' วัน กดซิงก์ต่อได้เลย');
         } else {
+          const syncBtn = $('btnSyncShift');
+          syncBtn.dataset.sending = '1';
+          syncBtn.disabled = true;
           if (typeof liff !== 'undefined' && typeof liff.closeWindow === 'function') {
             liff.closeWindow();
           }
-          setTimeout(() => showInfo('ส่งเข้าแชทแล้ว'), 1200);
+          clearCloseFallbackTimer();
+          closeFallbackTimer = setTimeout(() => {
+            closeFallbackTimer = null;
+            delete syncBtn.dataset.sending;
+            syncBtn.disabled = false;
+            renderCalendar();
+            showInfo('ส่งเข้าแชทแล้ว');
+          }, 1200);
         }
       }
     });
@@ -2151,6 +2241,7 @@
     });
 
     $('btnJumpToEvent').addEventListener('click', () => {
+      userTouchedLaunchState = true;
       if (selectedCheckIso) {
         $('evDate').value = selectedCheckIso;
         $('evEndDate').value = selectedCheckIso;
@@ -2162,7 +2253,11 @@
       $('evTitle').focus();
     });
 
-    init();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => { init(); });
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>
