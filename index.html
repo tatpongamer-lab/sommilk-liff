@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>สมมิ้ลค์</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
@@ -12,7 +12,7 @@
       --line: #DDD9CE;
       --ink: #141413;
       --ink-2: #575650;
-      --ink-3: #8C8A82;
+      --ink-3: #66645C;
       --day1: #C84B11;
       --day1-wash: #FBF1EB;
       --day2: #1E4E8C;
@@ -21,6 +21,30 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    ::selection { background: var(--day1); color: #FFFFFF; }
+    input, textarea { caret-color: var(--day1); }
+
+    /* === Pressed + Keyboard Focus (all primary controls) === */
+    .nav-btn, .qday-btn, .dur-btn, .flag-btn, .cal-day, .cal-ctrl-btn, .dock-btn, .status-close {
+      transition: filter 0.08s ease-out;
+    }
+
+    .nav-btn:active, .qday-btn:active, .dur-btn:active, .flag-btn:active,
+    .cal-day:active, .cal-ctrl-btn:active, .dock-btn:active:not(:disabled) {
+      filter: brightness(0.9);
+    }
+
+    .nav-btn:focus-visible, .qday-btn:focus-visible, .dur-btn:focus-visible, .flag-btn:focus-visible,
+    .cal-day:focus-visible, .cal-ctrl-btn:focus-visible, .dock-btn:focus-visible, .status-close:focus-visible {
+      outline: 2px solid var(--day2);
+      outline-offset: -3px;
+    }
+
+    .date-picker-cell:has(:focus-visible), .time-cell:has(:focus-visible),
+    .hero-input-row:has(:focus-visible), .loc-wrap:has(:focus-visible) {
+      box-shadow: inset 0 0 0 2px var(--day2);
+    }
 
     html, body {
       margin: 0;
@@ -74,12 +98,6 @@
     }
 
     .nav-btn:last-child { border-right: none; }
-
-    .nav-btn .idx {
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-      opacity: 0.7;
-    }
 
     .nav-btn.active {
       background: var(--ink);
@@ -139,7 +157,7 @@
     /* === TAB 1: EVENT LEDGER === */
     .hero-input-row {
       border-bottom: 1px solid var(--line);
-      padding: 16px;
+      padding: 20px 16px;
     }
 
     .hero-input {
@@ -165,7 +183,7 @@
 
     .date-picker-cell {
       position: relative;
-      padding: 12px 16px;
+      padding: 16px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -231,9 +249,9 @@
       background: transparent;
       border: none;
       border-right: 1px solid var(--line);
-      padding: 8px 4px;
+      padding: 10px 4px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink-2);
       cursor: pointer;
@@ -292,7 +310,7 @@
 
     .time-cell {
       position: relative;
-      padding: 12px 16px;
+      padding: 14px 16px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -303,7 +321,7 @@
     .time-cell:active { background: var(--paper-tint); }
 
     .cell-kicker {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--ink-3);
@@ -322,7 +340,7 @@
     }
 
     .overnight-tag {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--day2);
     }
@@ -339,9 +357,9 @@
       background: var(--paper);
       border: none;
       border-right: 1px solid var(--line);
-      padding: 11px 2px;
+      padding: 14px 2px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--ink-2);
@@ -361,7 +379,8 @@
     .loc-wrap {
       display: flex;
       align-items: center;
-      padding: 0 16px;
+      min-height: 52px;
+      padding: 12px 16px;
       gap: 6px;
       border-right: 1px solid var(--line);
     }
@@ -376,9 +395,9 @@
       width: 100%;
       border: none;
       background: transparent;
-      padding: 13px 0;
+      padding: 0;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--ink);
       outline: none;
     }
@@ -389,9 +408,10 @@
       appearance: none;
       background: var(--paper);
       border: none;
-      padding: 0 14px;
+      min-height: 52px;
+      padding: 12px 16px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--ink-2);
       cursor: pointer;
@@ -502,8 +522,8 @@
       appearance: none;
       border: none;
       background: var(--paper);
-      height: 52px;
-      padding: 5px 6px;
+      height: clamp(52px, 8dvh, 68px);
+      padding: 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -532,7 +552,7 @@
     }
 
     .cal-day .d-tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 1;
       text-align: right;
@@ -558,7 +578,7 @@
     .cal-inspector {
       margin-top: auto;
       border-top: 1px solid var(--line);
-      padding: 12px 16px;
+      padding: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -586,6 +606,7 @@
       position: sticky;
       bottom: 0;
       z-index: 15;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .dock.cols-1 { grid-template-columns: 1fr; }
@@ -636,27 +657,27 @@
 <body>
   <div class="shell">
     <!-- Top 3-Tab Hairline Bar -->
-    <nav class="nav" role="tablist">
-      <button class="nav-btn active" data-tab="event" type="button"><span class="idx">01</span>นัด</button>
-      <button class="nav-btn" data-tab="note" type="button"><span class="idx">02</span>โน้ต</button>
-      <button class="nav-btn" data-tab="check" type="button"><span class="idx">03</span>ผลัด 4</button>
+    <nav class="nav" role="tablist" aria-label="เมนูหลัก">
+      <button id="tab-event" class="nav-btn active" data-tab="event" type="button" role="tab" aria-selected="true" aria-controls="panel-event">ลงนัด</button>
+      <button id="tab-note" class="nav-btn" data-tab="note" type="button" role="tab" aria-selected="false" aria-controls="panel-note" tabindex="-1">จดโน้ต</button>
+      <button id="tab-check" class="nav-btn" data-tab="check" type="button" role="tab" aria-selected="false" aria-controls="panel-check" tabindex="-1">ผลัด 4</button>
     </nav>
 
     <!-- Error / Preview Strip (Hidden unless needed) -->
-    <div id="errBar" class="status-bar err">
+    <div id="errBar" class="status-bar err" role="alert">
       <span id="errText"></span>
-      <button class="status-close" type="button" onclick="hideBar('errBar')">×</button>
+      <button class="status-close" type="button" aria-label="ปิด" onclick="hideBar('errBar')">×</button>
     </div>
-    <div id="previewBar" class="status-bar preview">
-      <div><span style="margin-right:6px;">ส่งเข้าแชท:</span><code id="previewCmd"></code></div>
-      <button class="status-close" type="button" onclick="hideBar('previewBar')">×</button>
+    <div id="previewBar" class="status-bar preview" aria-live="polite">
+      <div><span style="margin-right:6px;">ไม่ได้เปิดใน LINE ก๊อปไปส่งเองนะ:</span><code id="previewCmd"></code></div>
+      <button class="status-close" type="button" aria-label="ปิด" onclick="hideBar('previewBar')">×</button>
     </div>
 
     <!-- ==================== TAB 1: ลงนัด ==================== -->
-    <section id="panel-event" class="panel active">
+    <section id="panel-event" class="panel active" role="tabpanel" aria-labelledby="tab-event">
       <div class="panel-body">
         <div class="hero-input-row">
-          <input id="evTitle" class="hero-input" type="text" placeholder="เรื่องที่นัด" autocomplete="off" />
+          <input id="evTitle" class="hero-input" type="text" placeholder="นัดอะไร" aria-label="ชื่อนัด" autocomplete="off" />
         </div>
 
         <div class="date-ledger">
@@ -684,7 +705,7 @@
 
         <div id="timeLedger" class="time-ledger">
           <div class="time-cell">
-            <div class="cell-kicker"><span>เริ่ม</span><span>24H</span></div>
+            <div class="cell-kicker"><span>เริ่ม</span></div>
             <div id="evStartDisp" class="time-val">09:00</div>
             <input id="evStart" class="native-cover" type="time" step="300" aria-label="เวลาเริ่ม" />
           </div>
@@ -708,16 +729,16 @@
 
         <div class="meta-split">
           <div class="loc-wrap">
-            <span class="loc-at">@</span>
-            <input id="evLocation" class="loc-input" type="text" placeholder="สถานที่" autocomplete="off" />
+            <span class="loc-at" aria-hidden="true">@</span>
+            <input id="evLocation" class="loc-input" type="text" placeholder="ที่ไหน" aria-label="สถานที่" autocomplete="off" />
           </div>
           <button id="btnImportant" class="flag-btn" type="button" aria-pressed="false">
-            <span class="flag-dot"></span>
+            <span class="flag-dot" aria-hidden="true"></span>
             <span>เตือน 1 ชม.</span>
           </button>
         </div>
 
-        <div id="conflictBar" class="status-bar warn">
+        <div id="conflictBar" class="status-bar warn" aria-live="polite">
           <span id="conflictText"></span>
         </div>
       </div>
@@ -731,14 +752,14 @@
     </section>
 
     <!-- ==================== TAB 2: จดโน้ต ==================== -->
-    <section id="panel-note" class="panel">
+    <section id="panel-note" class="panel" role="tabpanel" aria-labelledby="tab-note">
       <div class="panel-body">
-        <textarea id="noteText" class="note-canvas" placeholder="พิมพ์เรื่องที่ต้องจำ..."></textarea>
+        <textarea id="noteText" class="note-canvas" placeholder="จดไว้ก่อน เดี๋ยวก็ลืม" aria-label="โน้ต"></textarea>
       </div>
 
       <div class="dock cols-note">
         <button id="btnNotePin" class="dock-btn" type="button" aria-pressed="false">
-          <span class="flag-dot"></span>
+          <span class="flag-dot" aria-hidden="true"></span>
           <span>ปักหมุดเช้า</span>
         </button>
         <button id="btnSubmitNote" class="dock-btn primary center" type="button">จดโน้ต</button>
@@ -746,7 +767,7 @@
     </section>
 
     <!-- ==================== TAB 3: เช็กวัน ผลัด 4 ==================== -->
-    <section id="panel-check" class="panel">
+    <section id="panel-check" class="panel" role="tabpanel" aria-labelledby="tab-check">
       <div class="panel-body">
         <div class="cal-bar">
           <div id="calMonthTitle" class="cal-month-label">--</div>
@@ -844,6 +865,9 @@
 
     // === คำนวณกะเวร ผลัด 4 (0 ms) ===
     function getShiftForDate(iso) {
+      if (iso < SHIFT_ANCHOR_DAY1) {
+        return { type: 'OFF', cls: 'off', label: 'วันหยุด', short: '', hours: 'ว่าง', fullHours: 'วันหยุด', startMin: 0, endMin: 0, endedOvernight: false };
+      }
       const diff = diffDaysIso(iso, SHIFT_ANCHOR_DAY1);
       const cycle = ((diff % 4) + 4) % 4;
       if (cycle === 0) {
@@ -905,10 +929,17 @@
       return String(str || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
+    // กัน `@` / `!` ในข้อความผู้ใช้ไม่ให้ parseTitleModifiers_ (Webhook) แยกผิด → ใช้อักษรเต็มความกว้างแทน
+    function sanitizeModifiers(str, keepAt) {
+      let out = str.replace(/!/g, '！');
+      if (!keepAt) out = out.replace(/@/g, '＠');
+      return out;
+    }
+
     function buildEventCommand() {
-      const title = cleanLine($('evTitle').value);
+      const title = sanitizeModifiers(cleanLine($('evTitle').value), false);
       const iso = $('evDate').value;
-      const loc = cleanLine($('evLocation').value).replace(/^@+/, '').trim();
+      const loc = sanitizeModifiers(cleanLine($('evLocation').value).replace(/^@+/, '').trim(), true);
       const parts = ['นัด', iso];
       if (!isAllDay) parts.push($('evStart').value + '-' + $('evEnd').value);
       parts.push(title);
@@ -1039,7 +1070,10 @@
     // === Tabs ===
     function switchTab(name) {
       document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-tab') === name);
+        const on = b.getAttribute('data-tab') === name;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
       });
       document.querySelectorAll('.panel').forEach(p => {
         p.classList.toggle('active', p.id === 'panel-' + name);
@@ -1063,7 +1097,7 @@
 
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.textContent = 'กำลังส่ง...';
+      btn.textContent = 'ส่งอยู่…';
 
       try {
         await liff.sendMessages([{ type: 'text', text: cmd }]);
@@ -1071,7 +1105,7 @@
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = origHtml;
-        showErr('ส่งไม่สำเร็จ: ' + (err && err.message ? err.message : String(err)));
+        showErr('ส่งไม่ผ่าน ลองใหม่อีกที: ' + (err && err.message ? err.message : String(err)));
       }
     }
 
@@ -1121,13 +1155,20 @@
         isLiffReady = true;
         isInLineClient = liff.isInClient();
       } catch (err) {
-        showErr('เชื่อมต่อ LIFF ไม่ได้: ' + (err && err.message ? err.message : String(err)));
+        showErr('ต่อ LINE ไม่ติด: ' + (err && err.message ? err.message : String(err)));
       }
     }
 
     // === Events ===
-    document.querySelectorAll('.nav-btn').forEach(b => {
+    const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+    navBtns.forEach((b, i) => {
       b.addEventListener('click', () => switchTab(b.getAttribute('data-tab')));
+      b.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = navBtns[(i + (e.key === 'ArrowRight' ? 1 : navBtns.length - 1)) % navBtns.length];
+        switchTab(next.getAttribute('data-tab'));
+        next.focus();
+      });
     });
 
     document.querySelectorAll('.qday-btn').forEach(b => {
@@ -1176,10 +1217,10 @@
 
     $('btnSubmitEvent').addEventListener('click', () => {
       const title = cleanLine($('evTitle').value);
-      if (!title) { $('evTitle').focus(); return showErr('พิมพ์เรื่องที่จะนัดก่อนนะ'); }
-      if (!$('evDate').value) return showErr('เลือกวันที่ก่อนนะ');
+      if (!title) { $('evTitle').focus(); return showErr('ยังไม่ใส่ชื่อนัดเลย'); }
+      if (!$('evDate').value) return showErr('ยังไม่เลือกวันเลย');
       if (!isAllDay && $('evStart').value === $('evEnd').value) {
-        return showErr('เวลาเริ่มกับเวลาจบซ้ำกัน ปรับเวลาจบก่อนนะ');
+        return showErr('เริ่มกับจบเวลาเดียวกัน แก้เวลาจบก่อน');
       }
       sendCommand(buildEventCommand(), $('btnSubmitEvent'));
     });
@@ -1193,7 +1234,7 @@
 
     $('btnSubmitNote').addEventListener('click', () => {
       const txt = cleanLine($('noteText').value);
-      if (!txt) { $('noteText').focus(); return showErr('พิมพ์เรื่องที่จะจดก่อนสิ'); }
+      if (!txt) { $('noteText').focus(); return showErr('ยังไม่ได้พิมพ์อะไรเลยนะ'); }
       sendCommand((isNotePinned ? 'ปักหมุด ' : 'จด ') + txt, $('btnSubmitNote'));
     });
 
