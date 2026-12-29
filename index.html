@@ -26,17 +26,17 @@
     input, textarea { caret-color: var(--day1); }
 
     /* === Pressed + Keyboard Focus (all primary controls) === */
-    .nav-btn, .qday-btn, .dur-btn, .flag-btn, .cal-day, .cal-ctrl-btn, .dock-btn, .status-close {
+    .nav-btn, .qday-btn, .dur-btn, .flag-btn, .cal-day, .cal-ctrl-btn, .ovr-btn, .sync-btn, .dock-btn, .status-close {
       transition: filter 0.08s ease-out;
     }
 
     .nav-btn:active, .qday-btn:active, .dur-btn:active, .flag-btn:active,
-    .cal-day:active, .cal-ctrl-btn:active, .dock-btn:active:not(:disabled) {
+    .cal-day:active, .cal-ctrl-btn:active, .ovr-btn:active, .sync-btn:active:not(:disabled), .dock-btn:active:not(:disabled) {
       filter: brightness(0.9);
     }
 
     .nav-btn:focus-visible, .qday-btn:focus-visible, .dur-btn:focus-visible, .flag-btn:focus-visible,
-    .cal-day:focus-visible, .cal-ctrl-btn:focus-visible, .dock-btn:focus-visible, .status-close:focus-visible {
+    .cal-day:focus-visible, .cal-ctrl-btn:focus-visible, .ovr-btn:focus-visible, .sync-btn:focus-visible, .dock-btn:focus-visible, .status-close:focus-visible {
       outline: 2px solid var(--day2);
       outline-offset: -3px;
     }
@@ -580,16 +580,90 @@
     .cal-day.selected.day2 .d-tag { color: #82B9F0; }
     .cal-day.selected.off  .d-tag { color: #A9CBB9; }
 
+    .cal-day.overridden::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 4px;
+      height: 4px;
+      background: var(--day1);
+    }
+
+    .cal-day.selected.overridden::after {
+      background: var(--paper);
+    }
+
     .cal-inspector {
       margin-top: auto;
       border-top: 1px solid var(--line);
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       background: var(--paper);
     }
+
+    .override-panel {
+      border-top: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .override-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--paper-tint);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .override-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .sync-btn {
+      appearance: none;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .override-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .ovr-btn {
+      appearance: none;
+      background: var(--paper);
+      border: none;
+      border-right: 1px solid var(--line);
+      padding: 11px 2px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .ovr-btn:last-child { border-right: none; }
+    .ovr-btn.active { background: var(--ink); color: var(--paper); }
 
     .insp-date {
       font-size: 14px;
@@ -800,6 +874,21 @@
           </div>
           <span id="inspStamp" class="stamp off">วันหยุด</span>
         </div>
+
+        <div class="override-panel">
+          <div class="override-head">
+            <span id="overrideMeta" class="override-meta">แก้กะวันเลือก · ตามผลัด 4</span>
+            <button id="btnSyncShift" class="sync-btn" type="button">ซิงก์ลงปฏิทิน</button>
+          </div>
+          <div class="override-strip" role="group" aria-label="แก้กะวันเลือก">
+            <button class="ovr-btn active" type="button" data-ovr="RESET">ปกติ</button>
+            <button class="ovr-btn" type="button" data-ovr="DAY1">เช้า</button>
+            <button class="ovr-btn" type="button" data-ovr="DAY2">ดึก</button>
+            <button class="ovr-btn" type="button" data-ovr="HIRE">จ้างเวร</button>
+            <button class="ovr-btn" type="button" data-ovr="LEAVE">พักผ่อน</button>
+            <button class="ovr-btn" type="button" data-ovr="OFF">หยุด</button>
+          </div>
+        </div>
       </div>
 
       <div class="dock cols-2">
@@ -814,6 +903,9 @@
     const LIFF_ID = '2013473051-fr2PcL3e';
     const SHIFT_ANCHOR_DAY1 = '2027-01-03';
     const OVERNIGHT_START_ISO = '2027-01-05';
+    const SHIFT_OVERRIDES_STORAGE_KEY = 'SOMMILK_SHIFT_OVERRIDES_V1';
+    const VALID_SHIFT_OVERRIDES = { DAY1: true, DAY2: true, HIRE: true, LEAVE: true, OFF: true };
+    const SHIFT_SYNC_LABELS = { '': 'ปกติ', DAY1: 'เช้า', DAY2: 'ดึก', HIRE: 'จ้างเวร', LEAVE: 'พักผ่อน', OFF: 'หยุด' };
 
     const TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
     const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -828,6 +920,7 @@
     let selectedCheckIso = '';
     let calViewYear = 2027;
     let calViewMonth = 0;
+    let shiftOverrides = {};
 
     const $ = id => document.getElementById(id);
     const pad2 = n => String(n).padStart(2, '0');
@@ -873,23 +966,95 @@
       return { y, m, d, dow, beShort: String(y + 543).slice(-2), beFull: y + 543 };
     }
 
-    // === คำนวณกะเวร ผลัด 4 (0 ms) ===
-    function getShiftForDate(iso) {
-      if (iso < SHIFT_ANCHOR_DAY1) {
-        return { type: 'OFF', cls: 'off', label: 'วันหยุด', short: '', hours: 'ว่าง', fullHours: 'วันหยุด', startMin: 0, endMin: 0, endedOvernight: false };
+    // === เก็บ Override กะเวรรายวันใน localStorage (auto-prune 90 วัน) ===
+    function loadShiftOverrides() {
+      const next = {};
+      let mutated = false;
+      const cutoffIso = addDaysIso(todayIso(), -90);
+      try {
+        const raw = window.localStorage && window.localStorage.getItem(SHIFT_OVERRIDES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(k => {
+              const code = String(parsed[k] || '').toUpperCase();
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k) && VALID_SHIFT_OVERRIDES[code] && k >= cutoffIso) {
+                next[k] = code;
+              } else {
+                mutated = true;
+              }
+            });
+          }
+        }
+      } catch (_) {}
+      shiftOverrides = next;
+      if (mutated) saveShiftOverrides();
+    }
+
+    function saveShiftOverrides() {
+      try {
+        if (!window.localStorage) return;
+        window.localStorage.setItem(SHIFT_OVERRIDES_STORAGE_KEY, JSON.stringify(shiftOverrides));
+      } catch (_) {}
+    }
+
+    function setShiftOverride(iso, code) {
+      if (!iso) return;
+      if (!code || code === 'RESET') {
+        delete shiftOverrides[iso];
+      } else if (VALID_SHIFT_OVERRIDES[code]) {
+        shiftOverrides[iso] = code;
       }
+      saveShiftOverrides();
+    }
+
+    // === คำนวณกะเวร ผลัด 4 + Override (0 ms) ===
+    function getBaseShiftType(iso) {
+      if (iso < SHIFT_ANCHOR_DAY1) return 'OFF';
       const diff = diffDaysIso(iso, SHIFT_ANCHOR_DAY1);
       const cycle = ((diff % 4) + 4) % 4;
-      if (cycle === 0) {
-        return { type: 'DAY1', cls: 'day1', label: 'เวรเช้า', short: 'เช้า', hours: '08–17', fullHours: '08:00–17:00', startMin: 480, endMin: 1020, endedOvernight: false };
+      if (cycle === 0) return 'DAY1';
+      if (cycle === 1) return 'DAY2';
+      return 'OFF';
+    }
+
+    function getEffectiveShiftType(iso) {
+      return shiftOverrides[iso] || getBaseShiftType(iso);
+    }
+
+    function getShiftForDate(iso) {
+      const overrideCode = shiftOverrides[iso] || '';
+      const isOverridden = !!overrideCode;
+      const effectiveType = overrideCode || getBaseShiftType(iso);
+      const prevIso = addDaysIso(iso, -1);
+      const endedOvernight = (iso >= OVERNIGHT_START_ISO || !!shiftOverrides[prevIso]) &&
+        getEffectiveShiftType(prevIso) === 'DAY2';
+
+      if (effectiveType === 'DAY1') {
+        return { type: 'DAY1', cls: 'day1', label: 'เวรเช้า', short: 'เช้า', hours: '08–17', fullHours: '08:00–17:00', startMin: 480, endMin: 1020, endedOvernight, isOverridden, overrideCode };
       }
-      if (cycle === 1) {
-        return { type: 'DAY2', cls: 'day2', label: 'เวรดึก', short: 'ดึก', hours: '17–08', fullHours: '17:00–08:00', startMin: 1020, endMin: 1920, endedOvernight: false };
+      if (effectiveType === 'DAY2') {
+        return { type: 'DAY2', cls: 'day2', label: 'เวรดึก', short: 'ดึก', hours: '17–08', fullHours: '17:00–08:00', startMin: 1020, endMin: 1920, endedOvernight, isOverridden, overrideCode };
       }
-      if (cycle === 2 && iso >= OVERNIGHT_START_ISO) {
-        return { type: 'OFF', cls: 'off', label: 'วันหยุด', short: 'ลงดึก', hours: 'ออก 08:00', fullHours: 'ลงเวรดึก 08:00', startMin: 0, endMin: 0, endedOvernight: true };
+      if (effectiveType === 'HIRE') {
+        return { type: 'OFF', cls: 'off', label: 'จ้างเวร', short: 'จ้าง', hours: endedOvernight ? 'ออก 08:00' : 'ว่าง', fullHours: endedOvernight ? 'ลงเวรดึก 08:00' : 'จ้างเวร', startMin: 0, endMin: 0, endedOvernight, isOverridden, overrideCode };
       }
-      return { type: 'OFF', cls: 'off', label: 'วันหยุด', short: '', hours: 'ว่าง', fullHours: 'วันหยุด', startMin: 0, endMin: 0, endedOvernight: false };
+      if (effectiveType === 'LEAVE') {
+        return { type: 'OFF', cls: 'off', label: 'ลาพักผ่อน', short: 'พัก', hours: endedOvernight ? 'ออก 08:00' : 'ว่าง', fullHours: endedOvernight ? 'ลงเวรดึก 08:00' : 'ลาพักผ่อน', startMin: 0, endMin: 0, endedOvernight, isOverridden, overrideCode };
+      }
+      return {
+        type: 'OFF',
+        cls: 'off',
+        label: 'วันหยุด',
+        short: isOverridden ? 'หยุด' : (endedOvernight ? 'ลงดึก' : ''),
+        hours: endedOvernight ? 'ออก 08:00' : 'ว่าง',
+        fullHours: endedOvernight ? 'ลงเวรดึก 08:00' : 'วันหยุด',
+        startMin: 0,
+        endMin: 0,
+        endedOvernight,
+        isOverridden,
+        overrideCode
+      };
     }
 
     function timeToMins(hhmm) {
@@ -1056,6 +1221,7 @@
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'cal-day ' + shift.cls +
+          (shift.isOverridden ? ' overridden' : '') +
           (iso === today ? ' today' : '') +
           (iso === selectedCheckIso ? ' selected' : '');
 
@@ -1080,9 +1246,17 @@
       const p = parseIsoParts(selectedCheckIso);
       const s = getShiftForDate(selectedCheckIso);
       $('inspDate').textContent = 'วัน' + TH_DAYS[p.dow] + 'ที่ ' + p.d + ' ' + TH_MONTHS[p.m - 1] + ' ' + p.beFull;
-      $('inspSub').textContent = s.type !== 'OFF' ? ('เข้ากะ ' + s.fullHours) : (s.endedOvernight ? 'ลงเวรดึก 08:00' : 'ไม่มีกะเวร');
+      $('inspSub').textContent = s.type !== 'OFF'
+        ? ((s.endedOvernight ? 'ลงดึก 08:00 · ' : '') + 'เข้ากะ ' + s.fullHours)
+        : (s.endedOvernight ? 'ลงเวรดึก 08:00' : 'ไม่มีกะเวร');
       $('inspStamp').className = 'stamp ' + s.cls;
       $('inspStamp').textContent = s.label;
+
+      $('overrideMeta').textContent = s.isOverridden ? 'แก้กะวันเลือก · แก้แล้ว' : 'แก้กะวันเลือก · ตามผลัด 4';
+      const activeOvrKey = s.isOverridden ? s.overrideCode : 'RESET';
+      document.querySelectorAll('.ovr-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-ovr') === activeOvrKey);
+      });
     }
 
     // === Tabs ===
@@ -1138,6 +1312,7 @@
 
     // === Init ===
     async function init() {
+      loadShiftOverrides();
       const now = getBangkokNow();
       const baseIso = todayIso();
       let startMins = Math.ceil((now.hh * 60 + now.mm) / 30) * 30;
@@ -1275,6 +1450,22 @@
       calViewMonth = p.m - 1;
       selectedCheckIso = todayIso();
       renderCalendar();
+    });
+
+    document.querySelectorAll('.ovr-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        if (!selectedCheckIso) return;
+        setShiftOverride(selectedCheckIso, b.getAttribute('data-ovr'));
+        renderCalendar();
+        refreshEventUi();
+      });
+    });
+
+    $('btnSyncShift').addEventListener('click', () => {
+      if (!selectedCheckIso) return;
+      const code = shiftOverrides[selectedCheckIso] || '';
+      const label = SHIFT_SYNC_LABELS[code] || 'ปกติ';
+      sendCommand('แก้เวร ' + selectedCheckIso + ' ' + label, $('btnSyncShift'));
     });
 
     $('btnCheckInChat').addEventListener('click', () => {
