@@ -40,6 +40,7 @@
     .app {
       width: 100%;
       max-width: 480px;
+      height: 100vh;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
@@ -381,8 +382,9 @@
       min-width: 0;
     }
     .mini-btn {
-      min-height: 32px;
-      padding: 0 8px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
       border: 1px solid var(--ink);
       border-radius: 2px;
       background: var(--bg);
@@ -391,13 +393,16 @@
       font-weight: 800;
       cursor: pointer;
       flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .events-list {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
-      padding: 6px 10px 10px;
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -499,21 +504,68 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
+      gap: 6px;
+      min-height: 54px;
+      padding: 5px 8px;
       border-bottom: 1px solid var(--divider);
       background: var(--surface);
+    }
+    .sheet-head-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
     }
     .sheet-title {
       font-size: 14px;
       font-weight: 900;
+      line-height: 1.15;
     }
+    .sheet-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 2px 6px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .sheet-date-pill:active { background: var(--divider); }
+    .sheet-err {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--danger);
+      background: #FBE9E7;
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sheet-err.show { display: flex; }
     .sheet-body {
       flex: 1 1 auto;
       overflow-y: auto;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
+    }
+    .sheet-body.compact {
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 7px;
     }
     .sheet-foot {
       flex: 0 0 auto;
@@ -522,6 +574,38 @@
       background: var(--surface);
       display: flex;
       gap: 6px;
+    }
+    .ev-row-time {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+    .ev-row-time.all-day {
+      grid-template-columns: 1fr auto;
+    }
+    .ev-row-meta {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .select-flat {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .select-flat:disabled {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--divider);
     }
 
     .field {
@@ -567,16 +651,17 @@
       gap: 4px;
     }
     .chip-btn {
-      min-height: 40px;
-      padding: 0 9px;
+      min-height: 44px;
+      padding: 0 10px;
       border: 1px solid var(--divider);
       border-radius: 2px;
       background: var(--surface);
       color: var(--ink);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex: 1 0 auto;
+      white-space: nowrap;
     }
     .chip-btn.active {
       background: var(--ink);
@@ -653,13 +738,13 @@
       border-left: 3px solid var(--day1);
     }
     .note-check {
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 44px;
+      min-height: 44px;
       border: 1.5px solid var(--ink);
       border-radius: 2px;
       background: var(--bg);
       color: var(--ink);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       flex: 0 0 auto;
@@ -670,12 +755,12 @@
       font-size: 13px;
       word-break: break-word;
       white-space: pre-wrap;
-      padding-top: 6px;
+      padding-top: 10px;
       cursor: pointer;
     }
     .note-pin-btn {
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 44px;
+      min-height: 44px;
       border: 1px solid var(--divider);
       border-radius: 2px;
       background: var(--surface);
@@ -711,12 +796,14 @@
     }
     .toast.show { display: flex; }
     .toast-undo {
+      min-height: 44px;
+      min-width: 44px;
       border: 1px solid #FFFFFF;
       background: transparent;
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 0 10px;
       border-radius: 2px;
       cursor: pointer;
     }
@@ -765,11 +852,15 @@
 
       <div id="syncBar" class="banner sync">
         <span id="syncText">กำลังโหลดข้อมูลเดือนนี้…</span>
+        <button id="btnRetrySync" class="mini-btn" type="button" style="display:none;">ลองใหม่</button>
       </div>
 
-      <div id="errBar" class="banner err">
+      <div id="errBar" class="banner err" style="position:relative;z-index:60;">
         <span id="errText"></span>
-        <button id="btnDismissErr" class="mini-btn" type="button">ปิด</button>
+        <div style="display:flex;gap:4px;flex:0 0 auto;">
+          <button id="btnErrAction" class="mini-btn" type="button" style="display:none;">เข้าสู่ระบบ LINE</button>
+          <button id="btnDismissErr" class="mini-btn" type="button">ปิด</button>
+        </div>
       </div>
 
       <div id="previewBar" class="banner preview">
@@ -781,70 +872,67 @@
     </section>
   </main>
 
-  <!-- Event Bottom Sheet (Add / Edit) -->
+  <!-- Event Bottom Sheet (Compact A15 — Add / Edit) -->
   <div id="sheetEvent" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetEventTitle">
     <div class="sheet">
       <div class="sheet-head">
-        <div id="sheetEventTitle" class="sheet-title">เพิ่มนัดหมาย</div>
         <button id="btnCloseEvent" class="icon-btn" type="button" aria-label="ปิด">×</button>
+        <div class="sheet-head-center">
+          <button id="evDateToggle" class="sheet-date-pill" type="button" aria-expanded="false">
+            <span id="sheetEventTitle">เพิ่มนัด</span>
+            <span id="evDatePillText">—</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <button id="btnSubmitEvent" class="btn-flat primary" type="button">บันทึก</button>
       </div>
-      <div class="sheet-body">
+      <div id="sheetEventErr" class="sheet-err" role="alert">
+        <span id="sheetEventErrText"></span>
+        <button id="btnSheetEventErrAction" class="mini-btn" type="button" style="display:none;">เข้าสู่ระบบ LINE</button>
+      </div>
+      <div class="sheet-body compact">
+        <div class="field" id="evDateRow" style="display:none;">
+          <label class="label" for="evDate">วันที่นัด</label>
+          <input id="evDate" class="input" type="date" min="2000-01-01" max="2100-12-31" />
+        </div>
         <div class="field">
           <label class="label" for="evTitle">ชื่อนัด</label>
           <input id="evTitle" class="input" type="text" placeholder="เช่น ประชุมทีม, หาหมอ" maxlength="120" />
         </div>
-        <div class="row2">
-          <div class="field">
-            <label class="label" for="evDate">วันที่</label>
-            <input id="evDate" class="input" type="date" min="2000-01-01" max="2100-12-31" />
-          </div>
-          <div class="field" id="evEndDateWrap" style="display:none;">
-            <label class="label" for="evEndDate">ถึงวันที่</label>
-            <input id="evEndDate" class="input" type="date" min="2000-01-01" max="2100-12-31" />
-          </div>
-        </div>
-        <div class="row2" id="evTimeRow">
-          <div class="field">
+        <div class="ev-row-time" id="evTimeRow">
+          <div class="field" id="evStartWrap">
             <label class="label" for="evStart">เริ่ม</label>
             <input id="evStart" class="input" type="time" value="09:00" />
           </div>
-          <div class="field">
+          <div class="field" id="evEndWrap">
             <label class="label" for="evEnd">จบ</label>
             <input id="evEnd" class="input" type="time" value="10:00" />
           </div>
-        </div>
-        <div class="field">
-          <span class="label">ระยะเวลา</span>
-          <div class="chip-strip">
-            <button class="chip-btn dur-btn" type="button" data-dur="30">30 น.</button>
-            <button class="chip-btn dur-btn active" type="button" data-dur="60">1 ชม.</button>
-            <button class="chip-btn dur-btn" type="button" data-dur="120">2 ชม.</button>
-            <button class="chip-btn dur-btn" type="button" data-dur="180">3 ชม.</button>
-            <button id="btnAllDay" class="chip-btn" type="button">ทั้งวัน</button>
+          <div class="field" id="evEndDateWrap" style="display:none;">
+            <label class="label" for="evEndDate">ถึงวันที่ (ถ้าหลายวัน)</label>
+            <input id="evEndDate" class="input" type="date" min="2000-01-01" max="2100-12-31" />
           </div>
+          <button id="btnAllDay" class="chip-btn" type="button" style="flex:0 0 auto;">ทั้งวัน</button>
         </div>
-        <div class="field" id="evRepeatWrap">
-          <span class="label">ทำซ้ำ</span>
-          <div class="chip-strip">
-            <button class="chip-btn rep-btn active" type="button" data-rep="NONE">ครั้งเดียว</button>
-            <button class="chip-btn rep-btn" type="button" data-rep="MONTHLY">ทุกเดือน</button>
-            <button class="chip-btn rep-btn" type="button" data-rep="MONTH_END">สิ้นเดือน</button>
+        <div class="ev-row-meta" id="evMetaRow">
+          <div id="evRepeatWrap">
+            <select id="evRepeat" class="select-flat" aria-label="ทำซ้ำ">
+              <option value="NONE">ครั้งเดียว</option>
+              <option value="MONTHLY">ทุกเดือน</option>
+              <option value="MONTH_END">สิ้นเดือน</option>
+            </select>
           </div>
+          <button id="btnImportant" class="chip-btn alert" type="button" style="flex:0 0 auto;">เตือนก่อน 1 ชม.</button>
         </div>
         <div class="field">
           <label class="label" for="evLocation">สถานที่</label>
           <input id="evLocation" class="input" type="text" placeholder="ถ้ามี" maxlength="80" />
         </div>
-        <div class="chip-strip">
-          <button id="btnImportant" class="chip-btn alert" type="button">เตือนก่อน 1 ชม.</button>
-          <button id="btnToggleAlertEdit" class="chip-btn" type="button" style="display:none;">สลับเตือน</button>
-        </div>
         <div id="conflictBar" class="conflict-box"></div>
       </div>
-      <div class="sheet-foot">
-        <button id="btnDeleteEvent" class="btn-flat danger" type="button" style="display:none;">ลบ</button>
-        <button id="btnDeleteSeries" class="btn-flat danger" type="button" style="display:none;">ลบทั้งชุด</button>
-        <button id="btnSubmitEvent" class="btn-flat primary" type="button" style="flex:1;">บันทึก</button>
+      <div class="sheet-foot" id="sheetEventFoot" style="display:none;">
+        <button id="btnDeleteEvent" class="btn-flat danger" type="button" style="display:none;flex:1;">ลบ</button>
+        <button id="btnDeleteSeries" class="btn-flat danger" type="button" style="display:none;flex:1;">ลบทั้งชุด</button>
       </div>
     </div>
   </div>
@@ -855,6 +943,10 @@
       <div class="sheet-head">
         <div id="sheetShiftTitle" class="sheet-title">แก้กะ</div>
         <button id="btnCloseShift" class="icon-btn" type="button" aria-label="ปิด">×</button>
+      </div>
+      <div id="sheetShiftErr" class="sheet-err" role="alert">
+        <span id="sheetShiftErrText"></span>
+        <button id="btnSheetShiftErrAction" class="mini-btn" type="button" style="display:none;">เข้าสู่ระบบ LINE</button>
       </div>
       <div class="sheet-body">
         <div id="shiftDateHint" class="label">—</div>
@@ -877,11 +969,16 @@
         <div id="sheetNotesTitle" class="sheet-title">โน้ต</div>
         <button id="btnCloseNotes" class="icon-btn" type="button" aria-label="ปิด">×</button>
       </div>
+      <div id="sheetNotesErr" class="sheet-err" role="alert">
+        <span id="sheetNotesErrText"></span>
+        <button id="btnSheetNotesErrAction" class="mini-btn" type="button" style="display:none;">เข้าสู่ระบบ LINE</button>
+      </div>
       <div class="sheet-body">
         <div class="note-add-row">
           <textarea id="noteText" class="textarea" placeholder="พิมพ์โน้ตที่ต้องจำ…"></textarea>
           <div class="note-add-actions">
             <button id="btnNotePin" class="chip-btn alert" type="button" style="flex:0 0 auto;">ปักหมุดเช้า</button>
+            <button id="btnCancelNoteEdit" class="btn-flat" type="button" style="display:none;">ยกเลิก</button>
             <button id="btnSubmitNote" class="btn-flat primary" type="button" style="flex:1;">จด</button>
           </div>
         </div>
@@ -958,18 +1055,18 @@
       },
       2029: {
         '02-13': { name: 'วันตรุษจีน', short: 'ตรุษจีน', kind: 'observance' },
-        '02-28': { name: 'วันมาฆบูชา', short: 'มาฆฯ', kind: 'holiday' },
-        '05-28': { name: 'วันวิสาขบูชา', short: 'วิสาขฯ', kind: 'holiday' },
+        '02-27': { name: 'วันมาฆบูชา', short: 'มาฆฯ', kind: 'holiday' },
+        '05-27': { name: 'วันวิสาขบูชา', short: 'วิสาขฯ', kind: 'holiday' },
         '07-25': { name: 'วันอาสาฬหบูชา', short: 'อาสาฬหฯ', kind: 'holiday' },
         '07-26': { name: 'วันเข้าพรรษา', short: 'เข้าพรรษา', kind: 'holiday' },
-        '11-21': { name: 'วันลอยกระทง', short: 'ลอยกระทง', kind: 'observance' }
+        '11-20': { name: 'วันลอยกระทง', short: 'ลอยกระทง', kind: 'observance' }
       },
       2030: {
         '02-03': { name: 'วันตรุษจีน', short: 'ตรุษจีน', kind: 'observance' },
         '02-17': { name: 'วันมาฆบูชา', short: 'มาฆฯ', kind: 'holiday' },
         '05-16': { name: 'วันวิสาขบูชา', short: 'วิสาขฯ', kind: 'holiday' },
-        '07-14': { name: 'วันอาสาฬหบูชา', short: 'อาสาฬหฯ', kind: 'holiday' },
-        '07-15': { name: 'วันเข้าพรรษา', short: 'เข้าพรรษา', kind: 'holiday' },
+        '07-15': { name: 'วันอาสาฬหบูชา', short: 'อาสาฬหฯ', kind: 'holiday' },
+        '07-16': { name: 'วันเข้าพรรษา', short: 'เข้าพรรษา', kind: 'holiday' },
         '11-10': { name: 'วันลอยกระทง', short: 'ลอยกระทง', kind: 'observance' }
       }
     };
@@ -987,6 +1084,12 @@
     let holidayOverridesRaw = '';
     let notesList = [];
     let isLoadingMonth = false;
+    let monthFetchSeq = 0;
+    let isMutatingEvent = false;
+    let isMutatingShift = false;
+    let isMutatingNote = false;
+    let deleteConfirmMode = '';
+    let deleteConfirmTimer = null;
     let isAllDay = false;
     let isImportant = false;
     let isNotePinned = false;
@@ -1036,10 +1139,81 @@
       return p[2] + ' ' + THAI_MONTHS_SHORT[p[1] - 1] + ' (' + THAI_DOW_SHORT[getDowIso(iso)] + ')';
     }
 
+    function formatHeaderThaiDate(iso) {
+      if (!isValidIsoDate(iso)) return '—';
+      const p = iso.split('-').map(Number);
+      const beShort = String(p[0] + 543).slice(-2);
+      return p[2] + ' ' + THAI_MONTHS_SHORT[p[1] - 1] + ' ' + beShort + ' (' + THAI_DOW_SHORT[getDowIso(iso)] + '.)';
+    }
+
     function parseHolidayOverrides(raw) {
       const out = { upsert: {}, remove: {} };
-      const str = String(raw || '').trim();
+      const str = String(raw === undefined || raw === null ? '' : raw).trim();
       if (!str) return out;
+
+      const normalizeKind = (val) => {
+        const k = String(val === undefined || val === null ? '' : val).trim().toUpperCase();
+        return (k === 'O' || k === 'OBSERVANCE') ? 'observance' : 'holiday';
+      };
+
+      const applyEntry = (isoRaw, val) => {
+        const iso = String(isoRaw === undefined || isoRaw === null ? '' : isoRaw).trim();
+        if (!isValidIsoDate(iso) || val === null || val === undefined) return;
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          if (!trimmed) return;
+          if (trimmed === '-' || trimmed.toUpperCase() === 'REMOVE') {
+            out.remove[iso] = true;
+            delete out.upsert[iso];
+            return;
+          }
+          const parts = trimmed.split(':').map(s => s.trim());
+          const name = parts[0] || '';
+          if (!name) return;
+          if (name === '-' || name.toUpperCase() === 'REMOVE') {
+            out.remove[iso] = true;
+            delete out.upsert[iso];
+            return;
+          }
+          const shortName = parts[1] || name;
+          const kind = parts[2] ? normalizeKind(parts[2]) : 'holiday';
+          out.upsert[iso] = { name: name, short: shortName, kind: kind, isSub: false };
+          delete out.remove[iso];
+          return;
+        }
+        if (typeof val === 'object') {
+          const nameRaw = String(val.name || '').trim();
+          if (val.remove === true || nameRaw === '-' || nameRaw.toUpperCase() === 'REMOVE') {
+            out.remove[iso] = true;
+            delete out.upsert[iso];
+            return;
+          }
+          if (!nameRaw) return;
+          const shortName = String(val.short || nameRaw).trim() || nameRaw;
+          const kind = normalizeKind(val.kind);
+          out.upsert[iso] = { name: nameRaw, short: shortName, kind: kind, isSub: false };
+          delete out.remove[iso];
+        }
+      };
+
+      if (str.startsWith('{') || str.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(item => {
+              if (item && typeof item === 'object' && item.date) applyEntry(item.date, item);
+            });
+            return out;
+          }
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(parsed).forEach(iso => applyEntry(iso, parsed[iso]));
+            return out;
+          }
+        } catch (e) {
+          return out;
+        }
+      }
+
       const items = str.split(/[\r\n;]+/);
       items.forEach(line => {
         const clean = String(line || '').trim();
@@ -1055,9 +1229,9 @@
         }
         if (!name) return;
         const shortName = parts[2] || name.replace(/^วัน/, '').slice(0, 8);
-        const kindRaw = String(parts[3] || 'H').toUpperCase();
-        const kind = (kindRaw === 'O' || kindRaw === 'OBSERVANCE') ? 'observance' : 'holiday';
+        const kind = parts[3] ? normalizeKind(parts[3]) : 'holiday';
         out.upsert[iso] = { name: name, short: shortName, kind: kind, isSub: false };
+        delete out.remove[iso];
       });
       return out;
     }
@@ -1065,17 +1239,16 @@
     function getThaiHolidaysForYear(year, overridesRaw) {
       const y = Number(year);
       if (!Number.isInteger(y) || y < 2000 || y > 2100) return {};
-      const map = {};
-      const primaryHolidayIsos = [];
+      const primary = {};
+      const observances = {};
 
       Object.keys(THAI_FIXED_HOLIDAYS).forEach(md => {
         const iso = y + '-' + md;
-        map[iso] = Object.assign({ isSub: false }, THAI_FIXED_HOLIDAYS[md]);
-        primaryHolidayIsos.push(iso);
+        primary[iso] = Object.assign({ isSub: false }, THAI_FIXED_HOLIDAYS[md]);
       });
       Object.keys(THAI_FIXED_OBSERVANCES).forEach(md => {
         const iso = y + '-' + md;
-        if (!map[iso]) map[iso] = Object.assign({ isSub: false }, THAI_FIXED_OBSERVANCES[md]);
+        observances[iso] = Object.assign({ isSub: false }, THAI_FIXED_OBSERVANCES[md]);
       });
 
       // Second Saturday of January: วันเด็กแห่งชาติ
@@ -1085,7 +1258,7 @@
         if (getDowIso(iso) === 6) {
           satCount++;
           if (satCount === 2) {
-            if (!map[iso]) map[iso] = { name: 'วันเด็กแห่งชาติ', short: 'วันเด็ก', kind: 'observance', isSub: false };
+            observances[iso] = { name: 'วันเด็กแห่งชาติ', short: 'วันเด็ก', kind: 'observance', isSub: false };
             break;
           }
         }
@@ -1097,45 +1270,65 @@
           const iso = y + '-' + md;
           const entry = Object.assign({ isSub: false }, lunar[md]);
           if (entry.kind === 'holiday') {
-            map[iso] = entry;
-            primaryHolidayIsos.push(iso);
-          } else if (!map[iso]) {
-            map[iso] = entry;
+            primary[iso] = entry;
+          } else {
+            observances[iso] = entry;
           }
         });
       }
 
-      // Cross-year Dec 31 previous year substitution into Jan 2+
-      const prevDec31 = (y - 1) + '-12-31';
-      const prevDow = getDowIso(prevDec31);
-      if (prevDow === 0 || prevDow === 6) {
-        let subIso = y + '-01-01';
+      const parsed = parseHolidayOverrides(overridesRaw);
+      // Apply override removals BEFORE generating substitute days to avoid orphan substitutes.
+      Object.keys(parsed.remove).forEach(iso => {
+        delete primary[iso];
+        delete observances[iso];
+      });
+
+      const map = {};
+      const primaryHolidayIsos = Object.keys(primary).sort();
+      primaryHolidayIsos.forEach(iso => {
+        map[iso] = primary[iso];
+      });
+
+      // Per มติ ครม. 20 มี.ค. 2544: a consecutive Sat+Sun holiday block yields at most 1 substitute day.
+      const substitutedWeekends = {};
+      const assignSubstitution = (sourceIso, baseName) => {
+        const dow = getDowIso(sourceIso);
+        if (dow !== 0 && dow !== 6) return;
+        const satIso = dow === 0 ? addDaysIso(sourceIso, -1) : sourceIso;
+        if (substitutedWeekends[satIso]) return;
+        substitutedWeekends[satIso] = true;
+
+        let subIso = addDaysIso(sourceIso, 1);
         while (getDowIso(subIso) === 0 || getDowIso(subIso) === 6 || (map[subIso] && map[subIso].kind === 'holiday')) {
           subIso = addDaysIso(subIso, 1);
         }
         if (subIso.slice(0, 4) === String(y)) {
-          map[subIso] = { name: 'ชดเชยวันสิ้นปี', short: 'ชดเชย', kind: 'holiday', isSub: true };
+          map[subIso] = { name: 'ชดเชย' + baseName, short: 'ชดเชย', kind: 'holiday', isSub: true };
+        }
+      };
+
+      const prevDec31 = (y - 1) + '-12-31';
+      if (!parsed.remove[prevDec31]) {
+        const prevDow = getDowIso(prevDec31);
+        if (prevDow === 0 || prevDow === 6) {
+          assignSubstitution(prevDec31, 'วันสิ้นปี');
         }
       }
 
-      primaryHolidayIsos.sort();
       primaryHolidayIsos.forEach(iso => {
-        const dow = getDowIso(iso);
-        if (dow === 0 || dow === 6) {
-          const base = map[iso];
-          let subIso = addDaysIso(iso, 1);
-          while (getDowIso(subIso) === 0 || getDowIso(subIso) === 6 || (map[subIso] && map[subIso].kind === 'holiday')) {
-            subIso = addDaysIso(subIso, 1);
-          }
-          if (subIso.slice(0, 4) === String(y)) {
-            map[subIso] = { name: 'ชดเชย' + base.name, short: 'ชดเชย', kind: 'holiday', isSub: true };
-          }
-        }
+        if (iso.slice(0, 4) !== String(y)) return;
+        const base = primary[iso];
+        if (base) assignSubstitution(iso, base.name);
       });
 
-      const parsed = parseHolidayOverrides(overridesRaw);
-      Object.keys(parsed.remove).forEach(iso => { if (iso.slice(0, 4) === String(y)) delete map[iso]; });
-      Object.keys(parsed.upsert).forEach(iso => { if (iso.slice(0, 4) === String(y)) map[iso] = parsed.upsert[iso]; });
+      Object.keys(observances).forEach(iso => {
+        if (!map[iso]) map[iso] = observances[iso];
+      });
+
+      Object.keys(parsed.upsert).forEach(iso => {
+        if (iso.slice(0, 4) === String(y)) map[iso] = parsed.upsert[iso];
+      });
       return map;
     }
 
@@ -1163,6 +1356,12 @@
     }
 
     function getOverrideForDate(iso) {
+      const ym = getYmFromIso(iso);
+      const m = monthCache[ym];
+      if (m && m.loaded) {
+        const dd = (m.days && m.days[iso]) ? m.days[iso] : null;
+        return (dd && dd.override) ? dd.override : '';
+      }
       const dd = getDayData(iso);
       if (dd && dd.override) return dd.override;
       return localOverrides[iso] || '';
@@ -1173,11 +1372,17 @@
       const ovr = getOverrideForDate(iso);
       const effective = ovr || base;
       const prevIso = addDaysIso(iso, -1);
-      const prevData = getDayData(prevIso);
+      const ym = getYmFromIso(iso);
+      const m = monthCache[ym];
       const dd = getDayData(iso);
-      const endedOvernight = (dd && typeof dd.endedOvernight === 'boolean')
-        ? dd.endedOvernight
-        : (getOverrideForDate(prevIso) || getBaseShiftType(prevIso)) === 'DAY2';
+      let endedOvernight;
+      if (dd && typeof dd.endedOvernight === 'boolean') {
+        endedOvernight = dd.endedOvernight;
+      } else if (iso.slice(8, 10) === '01' && m && typeof m.day1EndedOvernight === 'boolean') {
+        endedOvernight = m.day1EndedOvernight;
+      } else {
+        endedOvernight = (getOverrideForDate(prevIso) || getBaseShiftType(prevIso)) === 'DAY2';
+      }
 
       let stamp = 'หยุด';
       let pill = '';
@@ -1226,10 +1431,17 @@
       const sm = toMins(startHHmm);
       const em = toMins(endHHmm);
       if (sm === null || em === null) return '';
-      const effEm = em <= sm ? em + 1440 : em;
+      const isOvernight = em <= sm;
+      const effEm = isOvernight ? em + 1440 : em;
       if (sh.effective === 'DAY1' && sm < 1020 && effEm > 480) return 'ชนเวรเช้า 08:00–17:00';
       if (sh.effective === 'DAY2' && sm < 1920 && effEm > 1020) return 'ชนเวรดึก 17:00–08:00';
-      if (sh.endedOvernight && sm < 480) return 'เพิ่งลงเวรดึก 08:00 ระวังเพลีย';
+      if (sh.endedOvernight && sm < 480) return 'ชนปลายเวรดึก (ออก 08:00)';
+      if (isOvernight) {
+        const nextSh = getShiftForDate(addDaysIso(dateIso, 1));
+        if (nextSh.effective === 'DAY1' && effEm > 1440 + 480) return 'ลากข้ามคืนชนเวรเช้าวันถัดไป';
+        if (nextSh.effective === 'DAY2' && effEm > 1440 + 1020) return 'ลากข้ามคืนชนเวรดึกวันถัดไป';
+      }
+      if (sh.endedOvernight && sm < 720) return 'เพิ่งลงเวรดึก 08:00 ระวังนอนไม่พอ';
       return '';
     }
 
@@ -1285,18 +1497,85 @@
       return { tab: tab, date: isValidIsoDate(date) ? date : '' };
     }
 
-    function setSyncBar(msg, show) {
+    function setSyncBar(msg, show, showRetry) {
       const bar = document.getElementById('syncBar');
       const txt = document.getElementById('syncText');
+      const retry = document.getElementById('btnRetrySync');
       if (txt) txt.textContent = msg || '';
+      if (retry) retry.style.display = (show && showRetry) ? 'inline-flex' : 'none';
       if (bar) bar.classList.toggle('show', !!show);
     }
 
-    function showError(msg) {
-      const bar = document.getElementById('errBar');
-      const txt = document.getElementById('errText');
-      if (txt) txt.textContent = msg || '';
-      if (bar) bar.classList.toggle('show', !!msg);
+    function getOpenSheetErrorEls() {
+      if (document.getElementById('sheetEvent').classList.contains('show')) {
+        return { bar: document.getElementById('sheetEventErr'), txt: document.getElementById('sheetEventErrText'), btn: document.getElementById('btnSheetEventErrAction') };
+      }
+      if (document.getElementById('sheetShift').classList.contains('show')) {
+        return { bar: document.getElementById('sheetShiftErr'), txt: document.getElementById('sheetShiftErrText'), btn: document.getElementById('btnSheetShiftErrAction') };
+      }
+      if (document.getElementById('sheetNotes').classList.contains('show')) {
+        return { bar: document.getElementById('sheetNotesErr'), txt: document.getElementById('sheetNotesErrText'), btn: document.getElementById('btnSheetNotesErrAction') };
+      }
+      return null;
+    }
+
+    function clearSheetErrors() {
+      ['sheetEventErr', 'sheetShiftErr', 'sheetNotesErr'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      });
+      ['btnSheetEventErrAction', 'btnSheetShiftErrAction', 'btnSheetNotesErrAction'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function handleAuthCta() {
+      if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.login === 'function') {
+        try {
+          if (typeof liff.isLoggedIn === 'function' && !liff.isLoggedIn()) {
+            liff.login();
+            return;
+          }
+        } catch (e) {}
+      }
+      if (window.location && typeof window.location.reload === 'function') {
+        window.location.reload();
+      }
+    }
+
+    function showError(msg, opts) {
+      const authRequired = !!(opts && opts.authRequired);
+      const ctaLabel = (typeof liff !== 'undefined' && liff && typeof liff.login === 'function' && typeof liff.isLoggedIn === 'function' && !liff.isLoggedIn())
+        ? 'เข้าสู่ระบบ LINE'
+        : 'โหลดใหม่';
+      clearSheetErrors();
+      const globalBar = document.getElementById('errBar');
+      const globalTxt = document.getElementById('errText');
+      const globalBtn = document.getElementById('btnErrAction');
+      if (!msg) {
+        if (globalTxt) globalTxt.textContent = '';
+        if (globalBtn) globalBtn.style.display = 'none';
+        if (globalBar) globalBar.classList.remove('show');
+        return;
+      }
+      const sheetErr = getOpenSheetErrorEls();
+      if (sheetErr && sheetErr.bar && sheetErr.txt) {
+        sheetErr.txt.textContent = msg;
+        if (sheetErr.btn) {
+          sheetErr.btn.textContent = ctaLabel;
+          sheetErr.btn.style.display = authRequired ? 'inline-flex' : 'none';
+        }
+        sheetErr.bar.classList.add('show');
+        if (globalBar) globalBar.classList.remove('show');
+        return;
+      }
+      if (globalTxt) globalTxt.textContent = msg;
+      if (globalBtn) {
+        globalBtn.textContent = ctaLabel;
+        globalBtn.style.display = authRequired ? 'inline-flex' : 'none';
+      }
+      if (globalBar) globalBar.classList.add('show');
     }
 
     function showPreview(cmd) {
@@ -1417,7 +1696,7 @@
         return;
       }
       list.innerHTML = evs.map((ev, idx) => {
-        const tStr = ev.isAllDay ? 'ทั้งวัน' : (ev.startHHmm || ev.time || '--:--');
+        const tStr = ev.isAllDay ? 'ทั้งวัน' : (ev.time || ev.startHHmm || '--:--');
         const badge = (!ev.isAllDay && ev.hasAlert) ? '<span class="ev-badge">เตือน 1 ชม.</span>' : '';
         const loc = ev.location ? '<div class="ev-loc">@' + escapeHtml(ev.location) + '</div>' : '';
         return (
@@ -1474,6 +1753,7 @@
           editingNoteId = id;
           document.getElementById('noteText').value = item.content;
           document.getElementById('btnSubmitNote').textContent = 'แก้โน้ต';
+          document.getElementById('btnCancelNoteEdit').style.display = 'inline-flex';
           document.getElementById('noteText').focus();
         });
       });
@@ -1487,53 +1767,139 @@
         .replace(/"/g, '&quot;');
     }
 
+    function refreshIdToken() {
+      try {
+        if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.getIDToken === 'function') {
+          const fresh = String(liff.getIDToken() || '');
+          if (fresh) idToken = fresh;
+        }
+      } catch (e) {}
+      return idToken;
+    }
+
     function canCallApi() {
+      refreshIdToken();
       return !!(GAS_API_URL && idToken);
+    }
+
+    function pruneLocalOverridesForMonth(ym) {
+      let changed = false;
+      Object.keys(localOverrides).forEach(iso => {
+        if (getYmFromIso(iso) === ym) {
+          delete localOverrides[iso];
+          changed = true;
+        }
+      });
+      if (changed) saveLocalOverrides();
+    }
+
+    function invalidateMonthsForRange(startIso, endIso, isRecurring) {
+      if (isRecurring) {
+        monthCache = {};
+        return;
+      }
+      if (!isValidIsoDate(startIso)) return;
+      const end = (endIso && isValidIsoDate(endIso) && endIso >= startIso) ? endIso : startIso;
+      let cur = startIso.slice(0, 7) + '-01';
+      const endYm = end.slice(0, 7);
+      let guard = 0;
+      while (cur.slice(0, 7) <= endYm && guard < 36) {
+        delete monthCache[cur.slice(0, 7)];
+        const p = cur.split('-').map(Number);
+        const ny = p[1] === 12 ? p[0] + 1 : p[0];
+        const nm = p[1] === 12 ? 1 : p[1] + 1;
+        cur = ny + '-' + pad2(nm) + '-01';
+        guard++;
+      }
+    }
+
+    async function fetchGasJson(url, options, timeoutMs) {
+      const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000;
+      const hasAbort = typeof AbortController !== 'undefined';
+      const ctrl = hasAbort ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms) : null;
+      try {
+        const fetchOpts = Object.assign({ credentials: 'omit', redirect: 'follow' }, options || {});
+        if (ctrl) fetchOpts.signal = ctrl.signal;
+        const res = await fetch(url, fetchOpts);
+        if (!res || !res.ok) {
+          const code = res ? res.status : 0;
+          return { ok: false, code: code, error: 'เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ' + code + ')' };
+        }
+        const rawText = typeof res.text === 'function' ? await res.text() : JSON.stringify(await res.json());
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          return { ok: false, code: 502, error: 'คำตอบจากเซิร์ฟเวอร์ไม่ถูกต้อง กรุณาลองใหม่' };
+        }
+        if (!data || typeof data !== 'object') {
+          return { ok: false, code: 502, error: 'ข้อมูลตอบกลับไม่ถูกต้อง' };
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { ok: false, code: 408, error: 'หมดเวลาเชื่อมต่อ ลองใหม่อีกทีนะ' };
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     async function fetchMonth(ym, force) {
       if (!canCallApi()) {
-        setSyncBar(GAS_API_URL ? 'โหมดออฟไลน์ (ไม่มีโทเค็น LINE)' : 'โหมดพรีวิว (ยังไม่ได้ตั้งค่า GAS_API_URL)', true);
+        setSyncBar(GAS_API_URL ? 'โหมดออฟไลน์ (ไม่มีโทเค็น LINE)' : 'โหมดพรีวิว (ยังไม่ได้ตั้งค่า GAS_API_URL)', true, false);
         return;
       }
-      if (!force && monthCache[ym]) {
-        setSyncBar('', false);
+      if (!force && monthCache[ym] && monthCache[ym].loaded) {
+        setSyncBar('', false, false);
         return;
       }
+      const seq = ++monthFetchSeq;
       isLoadingMonth = true;
-      setSyncBar('กำลังโหลดข้อมูล ' + ym + '…', true);
+      setSyncBar('กำลังโหลดข้อมูล ' + ym + '…', true, false);
       try {
-        const url = GAS_API_URL + '?action=month&ym=' + encodeURIComponent(ym) + '&idToken=' + encodeURIComponent(idToken);
-        const res = await fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' });
-        const data = await res.json();
+        const data = await fetchGasJson(GAS_API_URL + '?api=liff', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ action: 'month', idToken: idToken, payload: { ym: ym } })
+        }, 15000);
+        if (seq !== monthFetchSeq) return;
         if (!data || !data.ok) {
-          showError((data && data.error) || 'โหลดข้อมูลไม่สำเร็จ');
-          setSyncBar('', false);
+          const isAuth = !!(data && data.code === 401);
+          showError(isAuth ? ((data && data.error) || 'เซสชัน LINE หมดอายุ กรุณาเข้าสู่ระบบใหม่') : ((data && data.error) || 'โหลดข้อมูลไม่สำเร็จ'), { authRequired: isAuth });
+          setSyncBar('โหลดข้อมูล ' + ym + ' ไม่สำเร็จ', true, !isAuth);
           return;
         }
-        monthCache[ym] = { days: data.days || {} };
+        monthCache[ym] = {
+          days: data.days || {},
+          day1EndedOvernight: typeof data.day1EndedOvernight === 'boolean' ? data.day1EndedOvernight : undefined,
+          loaded: true
+        };
+        pruneLocalOverridesForMonth(ym);
         if (typeof data.holidayOverrides === 'string') holidayOverridesRaw = data.holidayOverrides;
         if (Array.isArray(data.notes)) notesList = data.notes;
-        setSyncBar('', false);
+        setSyncBar('', false, false);
         renderCalendar();
         renderInspector();
         renderNotesSheet();
       } catch (err) {
-        setSyncBar('เชื่อมต่อไม่ได้ ใช้ข้อมูลในเครื่อง', true);
+        if (seq !== monthFetchSeq) return;
+        setSyncBar('เชื่อมต่อไม่ได้ ใช้ข้อมูลในเครื่อง', true, true);
       } finally {
-        isLoadingMonth = false;
+        if (seq === monthFetchSeq) isLoadingMonth = false;
       }
     }
 
     async function postLiffAction(action, payload) {
-      const res = await fetch(GAS_API_URL + '?api=liff', {
+      refreshIdToken();
+      const data = await fetchGasJson(GAS_API_URL + '?api=liff', {
         method: 'POST',
-        credentials: 'omit',
-        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ action: action, idToken: idToken, payload: payload })
-      });
-      return res.json();
+      }, 15000);
+      return data;
     }
 
     function changeMonth(delta) {
@@ -1563,8 +1929,26 @@
       box.classList.toggle('show', !!msg);
     }
 
+    function resetDeleteConfirm() {
+      deleteConfirmMode = '';
+      if (deleteConfirmTimer) { clearTimeout(deleteConfirmTimer); deleteConfirmTimer = null; }
+      const bDel = document.getElementById('btnDeleteEvent');
+      const bSer = document.getElementById('btnDeleteSeries');
+      if (bDel) bDel.textContent = 'ลบ';
+      if (bSer) bSer.textContent = 'ลบทั้งชุด';
+    }
+
+    function updateEventDatePill() {
+      const d = document.getElementById('evDate').value || selectedIso;
+      const el = document.getElementById('evDatePillText');
+      if (el) el.textContent = '· ' + formatHeaderThaiDate(d);
+    }
+
     function syncAllDayUi() {
       document.getElementById('btnAllDay').classList.toggle('active', isAllDay);
+      document.getElementById('evTimeRow').classList.toggle('all-day', isAllDay);
+      document.getElementById('evStartWrap').style.display = isAllDay ? 'none' : 'flex';
+      document.getElementById('evEndWrap').style.display = isAllDay ? 'none' : 'flex';
       document.getElementById('evStart').disabled = isAllDay;
       document.getElementById('evEnd').disabled = isAllDay;
       document.getElementById('btnImportant').disabled = isAllDay;
@@ -1582,27 +1966,34 @@
 
     function openEventSheet(ev) {
       editingEvent = ev || null;
-      document.getElementById('sheetEventTitle').textContent = ev ? 'แก้นัดหมาย' : 'เพิ่มนัดหมาย';
+      resetDeleteConfirm();
+      clearSheetErrors();
+      const dateVal = ev ? (ev.startIso || selectedIso) : selectedIso;
+      document.getElementById('sheetEventTitle').textContent = ev ? 'แก้นัด' : 'เพิ่มนัด';
       document.getElementById('evTitle').value = ev ? (ev.title || '') : '';
-      document.getElementById('evDate').value = ev ? (ev.startIso || selectedIso) : selectedIso;
+      document.getElementById('evDate').value = dateVal;
+      document.getElementById('evDateRow').style.display = 'none';
+      document.getElementById('evDateToggle').setAttribute('aria-expanded', 'false');
+      updateEventDatePill();
       document.getElementById('evStart').value = (ev && ev.startHHmm) ? ev.startHHmm : '09:00';
       document.getElementById('evEnd').value = (ev && ev.endHHmm) ? ev.endHHmm : '10:00';
-      document.getElementById('evEndDate').value = (ev && ev.isAllDay && ev.endIso) ? addDaysIso(ev.endIso, -1) : selectedIso;
+      document.getElementById('evEndDate').value = (ev && ev.isAllDay && ev.endIso) ? addDaysIso(ev.endIso, -1) : dateVal;
       document.getElementById('evLocation').value = ev ? (ev.location || '') : '';
       isAllDay = !!(ev && ev.isAllDay);
       isImportant = !!(ev && !ev.isAllDay && ev.hasAlert);
       repeatMode = 'NONE';
-      document.querySelectorAll('.rep-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-rep') === 'NONE'));
+      document.getElementById('evRepeat').value = 'NONE';
       document.getElementById('btnImportant').classList.toggle('active', isImportant);
-      document.getElementById('evRepeatWrap').style.display = ev ? 'none' : 'flex';
+      document.getElementById('evRepeatWrap').style.display = ev ? 'none' : 'block';
+      document.getElementById('sheetEventFoot').style.display = ev ? 'flex' : 'none';
       document.getElementById('btnDeleteEvent').style.display = ev ? 'inline-flex' : 'none';
       document.getElementById('btnDeleteSeries').style.display = (ev && ev.isRecurring) ? 'inline-flex' : 'none';
-      document.getElementById('btnToggleAlertEdit').style.display = (ev && !ev.isAllDay) ? 'inline-flex' : 'none';
       syncAllDayUi();
       document.getElementById('sheetEvent').classList.add('show');
     }
 
     function openShiftSheet() {
+      clearSheetErrors();
       const sh = getShiftForDate(selectedIso);
       document.getElementById('shiftDateHint').textContent = formatShortThaiDate(selectedIso) + ' · ' + sh.stamp;
       document.querySelectorAll('.ovr-btn').forEach(b => {
@@ -1613,13 +2004,17 @@
     }
 
     function openNotesSheet() {
+      clearSheetErrors();
       editingNoteId = null;
       document.getElementById('btnSubmitNote').textContent = 'จด';
+      document.getElementById('btnCancelNoteEdit').style.display = 'none';
       renderNotesSheet();
       document.getElementById('sheetNotes').classList.add('show');
     }
 
     function closeAllSheets() {
+      resetDeleteConfirm();
+      clearSheetErrors();
       document.querySelectorAll('.backdrop').forEach(el => el.classList.remove('show'));
     }
 
@@ -1627,16 +2022,20 @@
       const safeTitle = title.replace(/@/g, '＠').replace(/!/g, '！');
       const safeLoc = loc ? (' @' + loc.replace(/@/g, '＠').replace(/!/g, '！')) : '';
       const flag = imp ? ' !' : '';
+      if (rep === 'MONTHLY' || rep === 'MONTH_END') {
+        const dayToken = rep === 'MONTH_END' ? 'สิ้นเดือน' : String(Number(String(dateIso).slice(8, 10)) || 1);
+        if (allDay) return 'นัดทุกเดือน ' + dayToken + ' ทั้งวัน ' + safeTitle + safeLoc;
+        return 'นัดทุกเดือน ' + dayToken + ' ' + startHHmm + '-' + endHHmm + ' ' + safeTitle + safeLoc + flag;
+      }
       if (allDay) {
-        if (rep === 'MONTHLY') return 'นัด ' + dateIso + ' ทุกเดือน ทั้งวัน ' + safeTitle + safeLoc;
-        if (rep === 'MONTH_END') return 'นัด ' + dateIso + ' สิ้นเดือน ทั้งวัน ' + safeTitle + safeLoc;
-        if (endDateIso && endDateIso > dateIso) return 'นัด ' + dateIso + ' ถึง ' + endDateIso + ' ' + safeTitle + safeLoc;
+        if (endDateIso && endDateIso > dateIso) return 'นัด ' + dateIso + '..' + endDateIso + ' ' + safeTitle + safeLoc;
         return 'นัด ' + dateIso + ' ทั้งวัน ' + safeTitle + safeLoc;
       }
       return 'นัด ' + dateIso + ' ' + startHHmm + '-' + endHHmm + ' ' + safeTitle + safeLoc + flag;
     }
 
     async function handleSaveEvent() {
+      if (isMutatingEvent) return;
       const title = document.getElementById('evTitle').value.trim();
       const dateIso = document.getElementById('evDate').value;
       const endDateIso = document.getElementById('evEndDate').value;
@@ -1645,6 +2044,16 @@
       const location = document.getElementById('evLocation').value.trim();
       if (!title) { showError('ใส่ชื่อนัดก่อนนะ'); return; }
       if (!isValidIsoDate(dateIso)) { showError('วันที่ไม่ถูกต้อง'); return; }
+      if (isAllDay && repeatMode === 'NONE' && endDateIso) {
+        if (!isValidIsoDate(endDateIso) || endDateIso < dateIso) {
+          showError('วันที่สิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น');
+          return;
+        }
+      }
+      if (!isAllDay && (!startTime || !endTime)) {
+        showError('เลือกเวลาเริ่มและเวลาจบก่อนนะ');
+        return;
+      }
 
       if (!canCallApi()) {
         const cmd = buildOfflineEventCmd(title, dateIso, startTime, endTime, isAllDay, endDateIso, location, isImportant, repeatMode);
@@ -1655,57 +2064,71 @@
       }
 
       const btn = document.getElementById('btnSubmitEvent');
+      isMutatingEvent = true;
       btn.disabled = true;
       try {
         const action = editingEvent ? 'event_update' : 'event_create';
+        const effectiveEndDate = (isAllDay && repeatMode === 'NONE') ? endDateIso : '';
         const payload = editingEvent
-          ? { id: editingEvent.id, title, date: dateIso, endDate: endDateIso, startTime, endTime, allDay: isAllDay, location, isImportant }
-          : { title, date: dateIso, endDate: endDateIso, startTime, endTime, allDay: isAllDay, location, isImportant, repeatMode };
+          ? { id: editingEvent.id, title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: isAllDay, location, isImportant }
+          : { title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: isAllDay, location, isImportant, repeatMode };
         const res = await postLiffAction(action, payload);
-        if (!res || !res.ok) { showError((res && res.error) || 'บันทึกนัดไม่สำเร็จ'); return; }
-        delete monthCache[getYmFromIso(dateIso)];
-        if (editingEvent && editingEvent.startIso) delete monthCache[getYmFromIso(editingEvent.startIso)];
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'บันทึกนัดไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
+        invalidateMonthsForRange(dateIso, effectiveEndDate, repeatMode !== 'NONE' || !!(editingEvent && editingEvent.isRecurring));
+        if (editingEvent && editingEvent.startIso) {
+          const prevEnd = editingEvent.endIso ? addDaysIso(editingEvent.endIso, -1) : editingEvent.startIso;
+          invalidateMonthsForRange(editingEvent.startIso, prevEnd, !!editingEvent.isRecurring);
+        }
         closeAllSheets();
         showToast(res.conflict ? ('บันทึกแล้ว · ' + res.conflict) : 'บันทึกนัดแล้ว');
         await fetchMonth(getYmFromIso(selectedIso), true);
       } catch (err) {
         showError('เชื่อมต่อไม่สำเร็จ ลองใหม่อีกทีนะ');
       } finally {
+        isMutatingEvent = false;
         btn.disabled = false;
       }
     }
 
     async function handleDeleteEvent(deleteSeries) {
-      if (!editingEvent) return;
+      if (!editingEvent || isMutatingEvent) return;
       if (!canCallApi()) { showError('โหมดออฟไลน์ลบผ่านแชทนะ'); return; }
+      const mode = deleteSeries ? 'series' : 'single';
+      const btn = document.getElementById(deleteSeries ? 'btnDeleteSeries' : 'btnDeleteEvent');
+      if (deleteConfirmMode !== mode) {
+        resetDeleteConfirm();
+        deleteConfirmMode = mode;
+        if (btn) btn.textContent = deleteSeries ? 'กดยืนยันลบทั้งชุด' : 'กดยืนยันลบ';
+        deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
+        return;
+      }
+      resetDeleteConfirm();
+      isMutatingEvent = true;
+      if (btn) btn.disabled = true;
       try {
         const res = await postLiffAction('event_delete', { id: editingEvent.id, deleteSeries: !!deleteSeries });
-        if (!res || !res.ok) { showError((res && res.error) || 'ลบนัดไม่สำเร็จ'); return; }
-        delete monthCache[getYmFromIso(editingEvent.startIso || selectedIso)];
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'ลบนัดไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
+        const prevEnd = editingEvent.endIso ? addDaysIso(editingEvent.endIso, -1) : (editingEvent.startIso || selectedIso);
+        invalidateMonthsForRange(editingEvent.startIso || selectedIso, prevEnd, !!deleteSeries || !!editingEvent.isRecurring);
         closeAllSheets();
         showToast('ลบนัดแล้ว');
         await fetchMonth(getYmFromIso(selectedIso), true);
       } catch (err) {
         showError('เชื่อมต่อไม่สำเร็จ');
-      }
-    }
-
-    async function handleToggleAlertEdit() {
-      if (!editingEvent || !canCallApi()) return;
-      try {
-        const res = await postLiffAction('event_toggle_alert', { id: editingEvent.id });
-        if (!res || !res.ok) { showError((res && res.error) || 'สลับเตือนไม่สำเร็จ'); return; }
-        isImportant = !!res.enabled;
-        document.getElementById('btnImportant').classList.toggle('active', isImportant);
-        showToast(res.enabled ? 'เปิดเตือน 1 ชม. แล้ว' : 'ปิดเตือนแล้ว');
-        delete monthCache[getYmFromIso(editingEvent.startIso || selectedIso)];
-        await fetchMonth(getYmFromIso(selectedIso), true);
-      } catch (err) {
-        showError('เชื่อมต่อไม่สำเร็จ');
+      } finally {
+        isMutatingEvent = false;
+        if (btn) btn.disabled = false;
       }
     }
 
     async function handleShiftOverride(mode) {
+      if (isMutatingShift) return;
       const prevLocal = localOverrides[selectedIso];
       if (mode === 'RESET') delete localOverrides[selectedIso];
       else localOverrides[selectedIso] = mode;
@@ -1721,15 +2144,18 @@
         return;
       }
 
+      isMutatingShift = true;
+      document.querySelectorAll('.ovr-btn').forEach(b => { b.disabled = true; });
       try {
         const res = await postLiffAction('shift_override', { date: selectedIso, mode: mode });
         if (!res || !res.ok) {
           if (prevLocal) localOverrides[selectedIso] = prevLocal;
           else delete localOverrides[selectedIso];
           saveLocalOverrides();
-          showError((res && res.error) || 'แก้กะไม่สำเร็จ');
+          showError((res && res.error) || 'แก้กะไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
           return;
         }
+        invalidateMonthsForRange(selectedIso, addDaysIso(selectedIso, 1), false);
         closeAllSheets();
         const confNote = (res.conflicts && res.conflicts.length) ? ' · มีนัดชนกะ' : '';
         showToast('แก้กะแล้ว' + confNote);
@@ -1739,68 +2165,109 @@
         else delete localOverrides[selectedIso];
         saveLocalOverrides();
         showError('เชื่อมต่อไม่สำเร็จ คืนค่าเดิมแล้ว');
+      } finally {
+        isMutatingShift = false;
+        document.querySelectorAll('.ovr-btn').forEach(b => { b.disabled = false; });
       }
     }
 
     async function handleSaveNote() {
+      if (isMutatingNote) return;
       const txt = document.getElementById('noteText').value.trim();
       if (!txt) { showError('พิมพ์ข้อความโน้ตก่อนนะ'); return; }
       if (!canCallApi()) {
-        showPreview((isNotePinned ? 'ปักหมุด ' : 'จด ') + txt.replace(/\r?\n/g, ' '));
+        const clean = txt.replace(/\r?\n/g, ' ');
+        const cmd = editingNoteId
+          ? ('แก้โน้ต #' + editingNoteId + ' ' + clean)
+          : ((isNotePinned ? 'ปักหมุด ' : 'จด ') + clean);
+        showPreview(cmd);
         showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
         return;
       }
+      const btn = document.getElementById('btnSubmitNote');
+      isMutatingNote = true;
+      btn.disabled = true;
       try {
-        const res = editingNoteId
+        const wasEditing = !!editingNoteId;
+        const res = wasEditing
           ? await postLiffAction('note_update', { id: editingNoteId, content: txt })
           : await postLiffAction('note_add', { content: txt, pinned: isNotePinned });
-        if (!res || !res.ok) { showError((res && res.error) || 'บันทึกโน้ตไม่สำเร็จ'); return; }
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'บันทึกโน้ตไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
         if (Array.isArray(res.notes)) notesList = res.notes;
         document.getElementById('noteText').value = '';
         editingNoteId = null;
+        if (!wasEditing) {
+          isNotePinned = false;
+          document.getElementById('btnNotePin').classList.remove('active');
+        }
         document.getElementById('btnSubmitNote').textContent = 'จด';
+        document.getElementById('btnCancelNoteEdit').style.display = 'none';
         renderNotesSheet();
         showToast('บันทึกโน้ตแล้ว');
       } catch (err) {
         showError('เชื่อมต่อไม่สำเร็จ');
+      } finally {
+        isMutatingNote = false;
+        btn.disabled = false;
       }
     }
 
     async function handleNoteDone(id) {
-      if (!canCallApi()) return;
+      if (!canCallApi() || isMutatingNote) return;
+      isMutatingNote = true;
       try {
         const res = await postLiffAction('note_done', { id: id });
-        if (!res || !res.ok) return;
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'ปิดโน้ตไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
         if (Array.isArray(res.notes)) notesList = res.notes;
         renderNotesSheet();
         showToast('ปิดโน้ตแล้ว', id);
       } catch (err) {
         showError('ปิดโน้ตไม่สำเร็จ');
+      } finally {
+        isMutatingNote = false;
       }
     }
 
     async function handleNoteRestore(id) {
-      if (!canCallApi() || !id) return;
+      if (!canCallApi() || !id || isMutatingNote) return;
+      isMutatingNote = true;
       try {
         const res = await postLiffAction('note_restore', { id: id });
-        if (!res || !res.ok) return;
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'กู้คืนไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
         if (Array.isArray(res.notes)) notesList = res.notes;
         renderNotesSheet();
         showToast('กู้คืนโน้ตแล้ว');
       } catch (err) {
         showError('กู้คืนไม่สำเร็จ');
+      } finally {
+        isMutatingNote = false;
       }
     }
 
     async function handleNotePin(id, pinned) {
-      if (!canCallApi()) return;
+      if (!canCallApi() || isMutatingNote) return;
+      isMutatingNote = true;
       try {
         const res = await postLiffAction('note_pin', { id: id, pinned: pinned });
-        if (!res || !res.ok) return;
+        if (!res || !res.ok) {
+          showError((res && res.error) || 'สลับหมุดไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
+          return;
+        }
         if (Array.isArray(res.notes)) notesList = res.notes;
         renderNotesSheet();
       } catch (err) {
         showError('สลับหมุดไม่สำเร็จ');
+      } finally {
+        isMutatingNote = false;
       }
     }
 
@@ -1814,6 +2281,13 @@
       document.getElementById('btnCloseShift').addEventListener('click', closeAllSheets);
       document.getElementById('btnCloseNotes').addEventListener('click', closeAllSheets);
       document.getElementById('btnDismissErr').addEventListener('click', () => showError(''));
+      document.getElementById('btnErrAction').addEventListener('click', handleAuthCta);
+      document.getElementById('btnSheetEventErrAction').addEventListener('click', handleAuthCta);
+      document.getElementById('btnSheetShiftErrAction').addEventListener('click', handleAuthCta);
+      document.getElementById('btnSheetNotesErrAction').addEventListener('click', handleAuthCta);
+      document.getElementById('btnRetrySync').addEventListener('click', () => {
+        fetchMonth(viewYear + '-' + pad2(viewMonth), true);
+      });
       document.getElementById('btnCopyPreview').addEventListener('click', () => {
         const txt = document.getElementById('previewCmd').textContent;
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1830,6 +2304,14 @@
         handleNoteRestore(id);
       });
 
+      document.getElementById('evDateToggle').addEventListener('click', () => {
+        const row = document.getElementById('evDateRow');
+        const btn = document.getElementById('evDateToggle');
+        const isHidden = row.style.display === 'none';
+        row.style.display = isHidden ? 'flex' : 'none';
+        btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+
       document.getElementById('btnAllDay').addEventListener('click', () => {
         isAllDay = !isAllDay;
         syncAllDayUi();
@@ -1839,35 +2321,22 @@
         isImportant = !isImportant;
         document.getElementById('btnImportant').classList.toggle('active', isImportant);
       });
-      document.getElementById('evDate').addEventListener('change', updateEventConflictPreview);
+      document.getElementById('evDate').addEventListener('change', () => {
+        updateEventDatePill();
+        updateEventConflictPreview();
+      });
       document.getElementById('evEndDate').addEventListener('change', updateEventConflictPreview);
       document.getElementById('evStart').addEventListener('change', updateEventConflictPreview);
       document.getElementById('evEnd').addEventListener('change', updateEventConflictPreview);
 
-      document.querySelectorAll('.dur-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const mins = Number(btn.getAttribute('data-dur'));
-          isAllDay = false;
-          const sm = toMins(document.getElementById('evStart').value) ?? 540;
-          const em = (sm + mins) % 1440;
-          document.getElementById('evEnd').value = pad2(Math.floor(em / 60)) + ':' + pad2(em % 60);
-          document.querySelectorAll('.dur-btn').forEach(b => b.classList.toggle('active', b === btn));
-          syncAllDayUi();
-        });
-      });
-
-      document.querySelectorAll('.rep-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          repeatMode = btn.getAttribute('data-rep') || 'NONE';
-          document.querySelectorAll('.rep-btn').forEach(b => b.classList.toggle('active', b === btn));
-          syncAllDayUi();
-        });
+      document.getElementById('evRepeat').addEventListener('change', (e) => {
+        repeatMode = (e && e.target && e.target.value) ? e.target.value : 'NONE';
+        syncAllDayUi();
       });
 
       document.getElementById('btnSubmitEvent').addEventListener('click', handleSaveEvent);
       document.getElementById('btnDeleteEvent').addEventListener('click', () => handleDeleteEvent(false));
       document.getElementById('btnDeleteSeries').addEventListener('click', () => handleDeleteEvent(true));
-      document.getElementById('btnToggleAlertEdit').addEventListener('click', handleToggleAlertEdit);
 
       document.querySelectorAll('.ovr-btn').forEach(btn => {
         btn.addEventListener('click', () => handleShiftOverride(btn.getAttribute('data-ovr')));
@@ -1877,6 +2346,12 @@
         isNotePinned = !isNotePinned;
         document.getElementById('btnNotePin').classList.toggle('active', isNotePinned);
       });
+      document.getElementById('btnCancelNoteEdit').addEventListener('click', () => {
+        editingNoteId = null;
+        document.getElementById('noteText').value = '';
+        document.getElementById('btnSubmitNote').textContent = 'จด';
+        document.getElementById('btnCancelNoteEdit').style.display = 'none';
+      });
       document.getElementById('btnSubmitNote').addEventListener('click', handleSaveNote);
 
       // Swipe month on calendar grid
@@ -1885,7 +2360,7 @@
         if (!e.touches || !e.touches.length) return;
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
-      });
+      }, { passive: true });
       grid.addEventListener('touchend', (e) => {
         if (swipeStartX === null || !e.changedTouches || !e.changedTouches.length) return;
         const dx = e.changedTouches[0].clientX - swipeStartX;
@@ -1895,7 +2370,7 @@
         if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           changeMonth(dx < 0 ? 1 : -1);
         }
-      });
+      }, { passive: true });
 
       document.querySelectorAll('.backdrop').forEach(el => {
         el.addEventListener('click', (e) => {
@@ -1904,7 +2379,15 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllSheets();
+        if (e.key === 'Escape') { closeAllSheets(); return; }
+        const anySheet = document.getElementById('sheetEvent').classList.contains('show') ||
+          document.getElementById('sheetShift').classList.contains('show') ||
+          document.getElementById('sheetNotes').classList.contains('show');
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (!anySheet && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          if (e.key === 'ArrowLeft') changeMonth(-1);
+          else if (e.key === 'ArrowRight') changeMonth(1);
+        }
       });
     }
 
@@ -1928,7 +2411,12 @@
       try {
         if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.init === 'function') {
           await liff.init({ liffId: LIFF_ID });
-          if (typeof liff.getIDToken === 'function') {
+          const inClient = typeof liff.isInClient === 'function' ? liff.isInClient() : true;
+          const loggedIn = typeof liff.isLoggedIn === 'function' ? liff.isLoggedIn() : true;
+          if (!loggedIn && !inClient) {
+            idToken = '';
+            showError('กรุณาเข้าสู่ระบบ LINE เพื่อซิงก์ปฏิทิน', { authRequired: true });
+          } else if (typeof liff.getIDToken === 'function') {
             idToken = String(liff.getIDToken() || '');
           }
         }
