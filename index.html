@@ -567,26 +567,32 @@
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
       gap: 7px;
     }
-    .sheet-foot {
-      flex: 0 0 auto;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      border-top: 1px solid var(--divider);
-      background: var(--surface);
+    .sheet-head-actions {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .sheet-head-actions .btn-flat,
+    .sheet-head-actions .chip-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 8px;
+      font-size: 12px;
+      flex: 0 0 auto;
     }
     .ev-row-time {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
       gap: 6px;
       align-items: end;
     }
     .ev-row-time.all-day {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
     }
     .ev-row-meta {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 6px;
       align-items: center;
     }
@@ -612,6 +618,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
     .label {
       font-size: 11px;
@@ -620,6 +627,7 @@
     }
     .input, .textarea {
       width: 100%;
+      min-width: 0;
       min-height: 44px;
       padding: 8px 10px;
       border: 1px solid var(--ink);
@@ -628,6 +636,9 @@
       color: var(--ink);
       font-family: inherit;
       font-size: 14px;
+    }
+    input[type="time"] {
+      padding: 8px 6px;
     }
     .input:disabled {
       background: var(--surface);
@@ -639,17 +650,6 @@
       resize: vertical;
     }
 
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .chip-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
     .chip-btn {
       min-height: 44px;
       padding: 0 10px;
@@ -721,10 +721,6 @@
       padding-bottom: 8px;
       border-bottom: 1px solid var(--divider);
     }
-    .note-add-actions {
-      display: flex;
-      gap: 6px;
-    }
     .note-item {
       display: flex;
       align-items: flex-start;
@@ -752,10 +748,16 @@
     .note-text {
       flex: 1;
       min-width: 0;
+      min-height: 44px;
       font-size: 13px;
       word-break: break-word;
       white-space: pre-wrap;
-      padding-top: 10px;
+      padding: 10px 0;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
       cursor: pointer;
     }
     .note-pin-btn {
@@ -884,7 +886,11 @@
             <span aria-hidden="true">▾</span>
           </button>
         </div>
-        <button id="btnSubmitEvent" class="btn-flat primary" type="button">บันทึก</button>
+        <div class="sheet-head-actions">
+          <button id="btnDeleteSeries" class="btn-flat danger" type="button" style="display:none;">ลบชุด</button>
+          <button id="btnDeleteEvent" class="btn-flat danger" type="button" style="display:none;">ลบ</button>
+          <button id="btnSubmitEvent" class="btn-flat primary" type="button">บันทึก</button>
+        </div>
       </div>
       <div id="sheetEventErr" class="sheet-err" role="alert">
         <span id="sheetEventErrText"></span>
@@ -930,10 +936,6 @@
         </div>
         <div id="conflictBar" class="conflict-box"></div>
       </div>
-      <div class="sheet-foot" id="sheetEventFoot" style="display:none;">
-        <button id="btnDeleteEvent" class="btn-flat danger" type="button" style="display:none;flex:1;">ลบ</button>
-        <button id="btnDeleteSeries" class="btn-flat danger" type="button" style="display:none;flex:1;">ลบทั้งชุด</button>
-      </div>
     </div>
   </div>
 
@@ -966,8 +968,15 @@
   <div id="sheetNotes" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetNotesTitle">
     <div class="sheet">
       <div class="sheet-head">
-        <div id="sheetNotesTitle" class="sheet-title">โน้ต</div>
         <button id="btnCloseNotes" class="icon-btn" type="button" aria-label="ปิด">×</button>
+        <div class="sheet-head-center">
+          <div id="sheetNotesTitle" class="sheet-title">โน้ต</div>
+        </div>
+        <div class="sheet-head-actions">
+          <button id="btnNotePin" class="chip-btn alert" type="button" aria-pressed="false" style="flex:0 0 auto;">ปักเช้า</button>
+          <button id="btnCancelNoteEdit" class="btn-flat" type="button" style="display:none;">ยกเลิก</button>
+          <button id="btnSubmitNote" class="btn-flat primary" type="button">จด</button>
+        </div>
       </div>
       <div id="sheetNotesErr" class="sheet-err" role="alert">
         <span id="sheetNotesErrText"></span>
@@ -976,11 +985,6 @@
       <div class="sheet-body">
         <div class="note-add-row">
           <textarea id="noteText" class="textarea" placeholder="พิมพ์โน้ตที่ต้องจำ…"></textarea>
-          <div class="note-add-actions">
-            <button id="btnNotePin" class="chip-btn alert" type="button" style="flex:0 0 auto;">ปักหมุดเช้า</button>
-            <button id="btnCancelNoteEdit" class="btn-flat" type="button" style="display:none;">ยกเลิก</button>
-            <button id="btnSubmitNote" class="btn-flat primary" type="button" style="flex:1;">จด</button>
-          </div>
         </div>
         <div id="notesList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
@@ -1075,6 +1079,10 @@
 
     // App State
     let idToken = '';
+    let liffInitPromise = null;
+    let lastAuthFailed = false;
+    let lastFocusedEl = null;
+    let lastEvDateVal = '';
     let todayIso = getTodayBangkokIso();
     let viewYear = Number(todayIso.slice(0, 4));
     let viewMonth = Number(todayIso.slice(5, 7));
@@ -1236,9 +1244,24 @@
       return out;
     }
 
+    const THAI_HOLIDAYS_MEMO_MAX = 20;
+    const thaiHolidaysMemo = new Map();
+
+    function cloneHolidayMap(src) {
+      const copy = {};
+      Object.keys(src).forEach(k => {
+        copy[k] = Object.assign({}, src[k]);
+      });
+      return copy;
+    }
+
     function getThaiHolidaysForYear(year, overridesRaw) {
       const y = Number(year);
       if (!Number.isInteger(y) || y < 2000 || y > 2100) return {};
+      const memoKey = y + '|' + (overridesRaw === undefined || overridesRaw === null ? '' : String(overridesRaw));
+      if (thaiHolidaysMemo.has(memoKey)) {
+        return cloneHolidayMap(thaiHolidaysMemo.get(memoKey));
+      }
       const primary = {};
       const observances = {};
 
@@ -1278,10 +1301,19 @@
       }
 
       const parsed = parseHolidayOverrides(overridesRaw);
-      // Apply override removals BEFORE generating substitute days to avoid orphan substitutes.
+      // Apply override removals, :O downgrades, and holiday renames BEFORE generating substitute days.
       Object.keys(parsed.remove).forEach(iso => {
         delete primary[iso];
         delete observances[iso];
+      });
+      Object.keys(parsed.upsert).forEach(iso => {
+        const ov = parsed.upsert[iso];
+        if (!ov) return;
+        if (ov.kind === 'observance') {
+          delete primary[iso];
+        } else if (ov.kind === 'holiday' && primary[iso] && ov.name) {
+          primary[iso] = Object.assign({}, primary[iso], { name: ov.name, short: ov.short || primary[iso].short });
+        }
       });
 
       const map = {};
@@ -1309,10 +1341,15 @@
       };
 
       const prevDec31 = (y - 1) + '-12-31';
-      if (!parsed.remove[prevDec31]) {
+      const prevDec31Suppressed = !!parsed.remove[prevDec31] ||
+        !!(parsed.upsert[prevDec31] && parsed.upsert[prevDec31].kind === 'observance');
+      if (!prevDec31Suppressed) {
         const prevDow = getDowIso(prevDec31);
         if (prevDow === 0 || prevDow === 6) {
-          assignSubstitution(prevDec31, 'วันสิ้นปี');
+          const prevTitle = (parsed.upsert[prevDec31] && parsed.upsert[prevDec31].kind === 'holiday' && parsed.upsert[prevDec31].name)
+            ? parsed.upsert[prevDec31].name
+            : 'วันสิ้นปี';
+          assignSubstitution(prevDec31, prevTitle);
         }
       }
 
@@ -1326,9 +1363,20 @@
         if (!map[iso]) map[iso] = observances[iso];
       });
 
+      // Delete explicitly removed entries after substitution (allows removing a substitute day).
+      Object.keys(parsed.remove).forEach(iso => {
+        delete map[iso];
+      });
+
       Object.keys(parsed.upsert).forEach(iso => {
         if (iso.slice(0, 4) === String(y)) map[iso] = parsed.upsert[iso];
       });
+
+      if (thaiHolidaysMemo.size >= THAI_HOLIDAYS_MEMO_MAX) {
+        const oldestKey = thaiHolidaysMemo.keys().next().value;
+        thaiHolidaysMemo.delete(oldestKey);
+      }
+      thaiHolidaysMemo.set(memoKey, cloneHolidayMap(map));
       return map;
     }
 
@@ -1380,6 +1428,8 @@
         endedOvernight = dd.endedOvernight;
       } else if (iso.slice(8, 10) === '01' && m && typeof m.day1EndedOvernight === 'boolean') {
         endedOvernight = m.day1EndedOvernight;
+      } else if (m && m.loaded) {
+        endedOvernight = false;
       } else {
         endedOvernight = (getOverrideForDate(prevIso) || getBaseShiftType(prevIso)) === 'DAY2';
       }
@@ -1415,7 +1465,6 @@
       if (allDay) {
         const sh = getShiftForDate(dateIso);
         const endIso = (endDateIso && isValidIsoDate(endDateIso) && endDateIso >= dateIso) ? endDateIso : dateIso;
-        if (endIso === dateIso && sh.endedOvernight) return 'เพิ่งลงเวรดึก 08:00 ระวังเพลีย';
         let cur = dateIso;
         let hasWork = false;
         while (cur <= endIso) {
@@ -1430,7 +1479,7 @@
       const sh = getShiftForDate(dateIso);
       const sm = toMins(startHHmm);
       const em = toMins(endHHmm);
-      if (sm === null || em === null) return '';
+      if (sm === null || em === null || em === sm) return '';
       const isOvernight = em <= sm;
       const effEm = isOvernight ? em + 1440 : em;
       if (sh.effective === 'DAY1' && sm < 1020 && effEm > 480) return 'ชนเวรเช้า 08:00–17:00';
@@ -1533,7 +1582,14 @@
     function handleAuthCta() {
       if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.login === 'function') {
         try {
-          if (typeof liff.isLoggedIn === 'function' && !liff.isLoggedIn()) {
+          const inClient = typeof liff.isInClient === 'function' ? liff.isInClient() : true;
+          const loggedIn = typeof liff.isLoggedIn === 'function' ? liff.isLoggedIn() : false;
+          if (lastAuthFailed && !inClient && loggedIn && typeof liff.logout === 'function') {
+            liff.logout();
+            liff.login();
+            return;
+          }
+          if (!loggedIn) {
             liff.login();
             return;
           }
@@ -1546,6 +1602,7 @@
 
     function showError(msg, opts) {
       const authRequired = !!(opts && opts.authRequired);
+      lastAuthFailed = authRequired;
       const ctaLabel = (typeof liff !== 'undefined' && liff && typeof liff.login === 'function' && typeof liff.isLoggedIn === 'function' && !liff.isLoggedIn())
         ? 'เข้าสู่ระบบ LINE'
         : 'โหลดใหม่';
@@ -1610,12 +1667,15 @@
       const firstDow = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay();
       const daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
       const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
-      const frag = [];
+      const frag = document.createDocumentFragment();
 
       for (let i = 0; i < totalCells; i++) {
         const dayNum = i - firstDow + 1;
         if (dayNum < 1 || dayNum > daysInMonth) {
-          frag.push('<div class="cal-cell out" aria-hidden="true"></div>');
+          const empty = document.createElement('div');
+          empty.className = 'cal-cell out';
+          empty.setAttribute('aria-hidden', 'true');
+          frag.appendChild(empty);
           continue;
         }
         const iso = viewYear + '-' + pad2(viewMonth) + '-' + pad2(dayNum);
@@ -1627,29 +1687,43 @@
         if (iso === selectedIso) cls.push('selected');
         if (hol && hol.kind === 'holiday') cls.push('is-holiday');
 
-        const pillHtml = sh.pill
-          ? '<span class="cell-pill ' + sh.pillClass + '">' + sh.pill + '</span>'
-          : '';
-        const holHtml = hol
-          ? '<span class="cell-hol ' + hol.kind + '">' + escapeHtml(hol.short) + '</span>'
-          : '';
-        const triHtml = evs.length > 0 ? '<span class="ev-tri" aria-hidden="true"></span>' : '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls.join(' ');
+        btn.setAttribute('data-iso', iso);
 
-        frag.push(
-          '<button type="button" class="' + cls.join(' ') + '" data-iso="' + iso + '">' +
-            '<div class="cell-top"><span class="cell-num">' + dayNum + '</span>' + pillHtml + '</div>' +
-            '<div class="cell-bot">' + holHtml + '</div>' +
-            triHtml +
-          '</button>'
-        );
-      }
+        const top = document.createElement('div');
+        top.className = 'cell-top';
+        const num = document.createElement('span');
+        num.className = 'cell-num';
+        num.textContent = String(dayNum);
+        top.appendChild(num);
+        if (sh.pill) {
+          const pill = document.createElement('span');
+          pill.className = 'cell-pill ' + sh.pillClass;
+          pill.textContent = sh.pill;
+          top.appendChild(pill);
+        }
+        btn.appendChild(top);
 
-      grid.innerHTML = frag.join('');
-      const btns = grid.querySelectorAll('.cal-cell[data-iso]');
-      btns.forEach(btn => {
+        const bot = document.createElement('div');
+        bot.className = 'cell-bot';
+        if (hol) {
+          const hSpan = document.createElement('span');
+          hSpan.className = 'cell-hol ' + hol.kind;
+          hSpan.textContent = hol.short;
+          bot.appendChild(hSpan);
+        }
+        btn.appendChild(bot);
+
+        if (evs.length > 0) {
+          const tri = document.createElement('span');
+          tri.className = 'ev-tri';
+          tri.setAttribute('aria-hidden', 'true');
+          btn.appendChild(tri);
+        }
+
         btn.addEventListener('click', () => {
-          const iso = btn.getAttribute('data-iso');
-          if (!iso) return;
           if (iso === selectedIso) {
             openEventSheet(null);
           } else {
@@ -1658,7 +1732,11 @@
             renderInspector();
           }
         });
-      });
+        frag.appendChild(btn);
+      }
+
+      grid.innerHTML = '';
+      grid.appendChild(frag);
     }
 
     function renderInspector() {
@@ -1695,26 +1773,64 @@
         list.innerHTML = '<div class="empty-state">วันนี้ไม่มีนัด โล่งสนิท</div>';
         return;
       }
-      list.innerHTML = evs.map((ev, idx) => {
-        const tStr = ev.isAllDay ? 'ทั้งวัน' : (ev.time || ev.startHHmm || '--:--');
-        const badge = (!ev.isAllDay && ev.hasAlert) ? '<span class="ev-badge">เตือน 1 ชม.</span>' : '';
-        const loc = ev.location ? '<div class="ev-loc">@' + escapeHtml(ev.location) + '</div>' : '';
-        return (
-          '<button type="button" class="ev-item" data-idx="' + idx + '">' +
-            '<div class="ev-time">' + escapeHtml(tStr) + '</div>' +
-            '<div class="ev-body">' +
-              '<div class="ev-title-line"><span class="ev-title">' + escapeHtml(ev.title) + '</span>' + badge + '</div>' +
-              loc +
-            '</div>' +
-          '</button>'
-        );
-      }).join('');
-      list.querySelectorAll('.ev-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const i = Number(el.getAttribute('data-idx'));
-          if (evs[i]) openEventSheet(evs[i]);
-        });
+      const frag = document.createDocumentFragment();
+      evs.forEach((ev, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ev-item';
+        btn.setAttribute('data-idx', String(idx));
+
+        const tDiv = document.createElement('div');
+        tDiv.className = 'ev-time';
+        tDiv.textContent = ev.isAllDay ? 'ทั้งวัน' : (ev.time || ev.startHHmm || '--:--');
+        btn.appendChild(tDiv);
+
+        const body = document.createElement('div');
+        body.className = 'ev-body';
+        const titleLine = document.createElement('div');
+        titleLine.className = 'ev-title-line';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'ev-title';
+        titleSpan.textContent = ev.title || '';
+        titleLine.appendChild(titleSpan);
+        if (!ev.isAllDay && ev.hasAlert) {
+          const badge = document.createElement('span');
+          badge.className = 'ev-badge';
+          badge.textContent = 'เตือน 1 ชม.';
+          titleLine.appendChild(badge);
+        }
+        body.appendChild(titleLine);
+        if (ev.location) {
+          const locDiv = document.createElement('div');
+          locDiv.className = 'ev-loc';
+          locDiv.textContent = '@' + ev.location;
+          body.appendChild(locDiv);
+        }
+        btn.appendChild(body);
+        btn.addEventListener('click', () => openEventSheet(ev));
+        frag.appendChild(btn);
       });
+      list.innerHTML = '';
+      list.appendChild(frag);
+    }
+
+    function resetNoteEditor(clearInput) {
+      editingNoteId = null;
+      if (clearInput) {
+        const ta = document.getElementById('noteText');
+        if (ta) ta.value = '';
+      }
+      const titleEl = document.getElementById('sheetNotesTitle');
+      if (titleEl) titleEl.textContent = 'โน้ต';
+      const subBtn = document.getElementById('btnSubmitNote');
+      if (subBtn) subBtn.textContent = 'จด';
+      const cancelBtn = document.getElementById('btnCancelNoteEdit');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+      const pinBtn = document.getElementById('btnNotePin');
+      if (pinBtn) {
+        pinBtn.style.display = 'inline-flex';
+        pinBtn.setAttribute('aria-pressed', isNotePinned ? 'true' : 'false');
+      }
     }
 
     function renderNotesSheet() {
@@ -1727,36 +1843,49 @@
         return;
       }
       const sorted = notesList.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-      list.innerHTML = sorted.map(n => (
-        '<div class="note-item' + (n.pinned ? ' pinned' : '') + '">' +
-          '<button type="button" class="note-check" data-done="' + n.id + '" aria-label="เสร็จ">✓</button>' +
-          '<div class="note-text" data-edit="' + n.id + '">' + escapeHtml(n.content) + '</div>' +
-          '<button type="button" class="note-pin-btn' + (n.pinned ? ' active' : '') + '" data-pin="' + n.id + '" data-pinned="' + (n.pinned ? '1' : '0') + '">หมุด</button>' +
-        '</div>'
-      )).join('');
+      const frag = document.createDocumentFragment();
+      sorted.forEach(n => {
+        const row = document.createElement('div');
+        row.className = 'note-item' + (n.pinned ? ' pinned' : '');
 
-      list.querySelectorAll('[data-done]').forEach(btn => {
-        btn.addEventListener('click', () => handleNoteDone(Number(btn.getAttribute('data-done'))));
-      });
-      list.querySelectorAll('[data-pin]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.getAttribute('data-pin'));
-          const cur = btn.getAttribute('data-pinned') === '1';
-          handleNotePin(id, !cur);
-        });
-      });
-      list.querySelectorAll('[data-edit]').forEach(el => {
-        el.addEventListener('click', () => {
-          const id = Number(el.getAttribute('data-edit'));
-          const item = notesList.find(x => x.id === id);
-          if (!item) return;
-          editingNoteId = id;
-          document.getElementById('noteText').value = item.content;
-          document.getElementById('btnSubmitNote').textContent = 'แก้โน้ต';
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'note-check';
+        doneBtn.setAttribute('data-done', String(n.id));
+        doneBtn.setAttribute('aria-label', 'เสร็จ');
+        doneBtn.textContent = '✓';
+        doneBtn.addEventListener('click', () => handleNoteDone(n.id));
+        row.appendChild(doneBtn);
+
+        const textBtn = document.createElement('button');
+        textBtn.type = 'button';
+        textBtn.className = 'note-text';
+        textBtn.setAttribute('data-edit', String(n.id));
+        textBtn.textContent = n.content || '';
+        textBtn.addEventListener('click', () => {
+          editingNoteId = n.id;
+          document.getElementById('noteText').value = n.content;
+          document.getElementById('sheetNotesTitle').textContent = 'แก้โน้ต';
+          document.getElementById('btnSubmitNote').textContent = 'บันทึก';
           document.getElementById('btnCancelNoteEdit').style.display = 'inline-flex';
+          document.getElementById('btnNotePin').style.display = 'none';
           document.getElementById('noteText').focus();
         });
+        row.appendChild(textBtn);
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'note-pin-btn' + (n.pinned ? ' active' : '');
+        pinBtn.setAttribute('data-pin', String(n.id));
+        pinBtn.setAttribute('data-pinned', n.pinned ? '1' : '0');
+        pinBtn.textContent = 'หมุด';
+        pinBtn.addEventListener('click', () => handleNotePin(n.id, !n.pinned));
+        row.appendChild(pinBtn);
+
+        frag.appendChild(row);
       });
+      list.innerHTML = '';
+      list.appendChild(frag);
     }
 
     function escapeHtml(str) {
@@ -1767,6 +1896,21 @@
         .replace(/"/g, '&quot;');
     }
 
+    function isJwtExpired(tok) {
+      try {
+        const parts = String(tok || '').split('.');
+        if (parts.length !== 3) return false;
+        let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        if (typeof atob !== 'function') return false;
+        const payload = JSON.parse(atob(b64));
+        if (payload && typeof payload.exp === 'number') {
+          return Date.now() >= payload.exp * 1000;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     function refreshIdToken() {
       try {
         if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.getIDToken === 'function') {
@@ -1774,6 +1918,9 @@
           if (fresh) idToken = fresh;
         }
       } catch (e) {}
+      if (idToken && isJwtExpired(idToken)) {
+        idToken = '';
+      }
       return idToken;
     }
 
@@ -1853,6 +2000,8 @@
         return;
       }
       if (!force && monthCache[ym] && monthCache[ym].loaded) {
+        monthFetchSeq++;
+        isLoadingMonth = false;
         setSyncBar('', false, false);
         return;
       }
@@ -1860,11 +2009,7 @@
       isLoadingMonth = true;
       setSyncBar('กำลังโหลดข้อมูล ' + ym + '…', true, false);
       try {
-        const data = await fetchGasJson(GAS_API_URL + '?api=liff', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ action: 'month', idToken: idToken, payload: { ym: ym } })
-        }, 15000);
+        const data = await postLiffAction('month', { ym: ym });
         if (seq !== monthFetchSeq) return;
         if (!data || !data.ok) {
           const isAuth = !!(data && data.code === 401);
@@ -1884,6 +2029,16 @@
         renderCalendar();
         renderInspector();
         renderNotesSheet();
+        if (document.getElementById('sheetEvent').classList.contains('show')) {
+          updateEventConflictPreview();
+        }
+        if (document.getElementById('sheetShift').classList.contains('show')) {
+          const sh = getShiftForDate(selectedIso);
+          document.getElementById('shiftDateHint').textContent = formatShortThaiDate(selectedIso) + ' · ' + sh.stamp;
+          document.querySelectorAll('.ovr-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-ovr') === (sh.override || 'RESET'));
+          });
+        }
       } catch (err) {
         if (seq !== monthFetchSeq) return;
         setSyncBar('เชื่อมต่อไม่ได้ ใช้ข้อมูลในเครื่อง', true, true);
@@ -1935,7 +2090,7 @@
       const bDel = document.getElementById('btnDeleteEvent');
       const bSer = document.getElementById('btnDeleteSeries');
       if (bDel) bDel.textContent = 'ลบ';
-      if (bSer) bSer.textContent = 'ลบทั้งชุด';
+      if (bSer) bSer.textContent = 'ลบชุด';
     }
 
     function updateEventDatePill() {
@@ -1969,6 +2124,7 @@
       resetDeleteConfirm();
       clearSheetErrors();
       const dateVal = ev ? (ev.startIso || selectedIso) : selectedIso;
+      lastEvDateVal = dateVal;
       document.getElementById('sheetEventTitle').textContent = ev ? 'แก้นัด' : 'เพิ่มนัด';
       document.getElementById('evTitle').value = ev ? (ev.title || '') : '';
       document.getElementById('evDate').value = dateVal;
@@ -1985,11 +2141,13 @@
       document.getElementById('evRepeat').value = 'NONE';
       document.getElementById('btnImportant').classList.toggle('active', isImportant);
       document.getElementById('evRepeatWrap').style.display = ev ? 'none' : 'block';
-      document.getElementById('sheetEventFoot').style.display = ev ? 'flex' : 'none';
       document.getElementById('btnDeleteEvent').style.display = ev ? 'inline-flex' : 'none';
       document.getElementById('btnDeleteSeries').style.display = (ev && ev.isRecurring) ? 'inline-flex' : 'none';
       syncAllDayUi();
+      if (!lastFocusedEl && document.activeElement) lastFocusedEl = document.activeElement;
       document.getElementById('sheetEvent').classList.add('show');
+      const focusTarget = document.getElementById('evTitle');
+      if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
     }
 
     function openShiftSheet() {
@@ -2000,22 +2158,31 @@
         const mode = b.getAttribute('data-ovr');
         b.classList.toggle('active', mode === (sh.override || 'RESET'));
       });
+      if (!lastFocusedEl && document.activeElement) lastFocusedEl = document.activeElement;
       document.getElementById('sheetShift').classList.add('show');
+      const firstBtn = document.querySelector('#sheetShift .ovr-btn');
+      if (firstBtn && typeof firstBtn.focus === 'function') firstBtn.focus();
     }
 
     function openNotesSheet() {
       clearSheetErrors();
-      editingNoteId = null;
-      document.getElementById('btnSubmitNote').textContent = 'จด';
-      document.getElementById('btnCancelNoteEdit').style.display = 'none';
+      resetNoteEditor(false);
       renderNotesSheet();
+      if (!lastFocusedEl && document.activeElement) lastFocusedEl = document.activeElement;
       document.getElementById('sheetNotes').classList.add('show');
+      const noteTa = document.getElementById('noteText');
+      if (noteTa && typeof noteTa.focus === 'function') noteTa.focus();
     }
 
     function closeAllSheets() {
       resetDeleteConfirm();
       clearSheetErrors();
+      if (editingNoteId !== null) resetNoteEditor(true);
       document.querySelectorAll('.backdrop').forEach(el => el.classList.remove('show'));
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        try { lastFocusedEl.focus(); } catch (e) {}
+      }
+      lastFocusedEl = null;
     }
 
     function buildOfflineEventCmd(title, dateIso, startHHmm, endHHmm, allDay, endDateIso, loc, imp, rep) {
@@ -2054,7 +2221,12 @@
         showError('เลือกเวลาเริ่มและเวลาจบก่อนนะ');
         return;
       }
+      if (!isAllDay && startTime === endTime) {
+        showError('เริ่มกับจบเวลาเดียวกัน แก้เวลาจบก่อน');
+        return;
+      }
 
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi()) {
         const cmd = buildOfflineEventCmd(title, dateIso, startTime, endTime, isAllDay, endDateIso, location, isImportant, repeatMode);
         showPreview(cmd);
@@ -2077,9 +2249,14 @@
           showError((res && res.error) || 'บันทึกนัดไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
           return;
         }
-        invalidateMonthsForRange(dateIso, effectiveEndDate, repeatMode !== 'NONE' || !!(editingEvent && editingEvent.isRecurring));
+        const invalidateEnd = isAllDay
+          ? effectiveEndDate
+          : ((res.event && res.event.endIso) ? res.event.endIso : ((toMins(endTime) <= toMins(startTime)) ? addDaysIso(dateIso, 1) : dateIso));
+        invalidateMonthsForRange(dateIso, invalidateEnd, repeatMode !== 'NONE' || !!(editingEvent && editingEvent.isRecurring));
         if (editingEvent && editingEvent.startIso) {
-          const prevEnd = editingEvent.endIso ? addDaysIso(editingEvent.endIso, -1) : editingEvent.startIso;
+          const prevEnd = editingEvent.endIso
+            ? (editingEvent.isAllDay ? addDaysIso(editingEvent.endIso, -1) : editingEvent.endIso)
+            : editingEvent.startIso;
           invalidateMonthsForRange(editingEvent.startIso, prevEnd, !!editingEvent.isRecurring);
         }
         closeAllSheets();
@@ -2095,13 +2272,14 @@
 
     async function handleDeleteEvent(deleteSeries) {
       if (!editingEvent || isMutatingEvent) return;
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi()) { showError('โหมดออฟไลน์ลบผ่านแชทนะ'); return; }
       const mode = deleteSeries ? 'series' : 'single';
       const btn = document.getElementById(deleteSeries ? 'btnDeleteSeries' : 'btnDeleteEvent');
       if (deleteConfirmMode !== mode) {
         resetDeleteConfirm();
         deleteConfirmMode = mode;
-        if (btn) btn.textContent = deleteSeries ? 'กดยืนยันลบทั้งชุด' : 'กดยืนยันลบ';
+        if (btn) btn.textContent = 'ยืนยัน?';
         deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
         return;
       }
@@ -2114,7 +2292,9 @@
           showError((res && res.error) || 'ลบนัดไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
           return;
         }
-        const prevEnd = editingEvent.endIso ? addDaysIso(editingEvent.endIso, -1) : (editingEvent.startIso || selectedIso);
+        const prevEnd = editingEvent.endIso
+          ? (editingEvent.isAllDay ? addDaysIso(editingEvent.endIso, -1) : editingEvent.endIso)
+          : (editingEvent.startIso || selectedIso);
         invalidateMonthsForRange(editingEvent.startIso || selectedIso, prevEnd, !!deleteSeries || !!editingEvent.isRecurring);
         closeAllSheets();
         showToast('ลบนัดแล้ว');
@@ -2129,6 +2309,7 @@
 
     async function handleShiftOverride(mode) {
       if (isMutatingShift) return;
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       const prevLocal = localOverrides[selectedIso];
       if (mode === 'RESET') delete localOverrides[selectedIso];
       else localOverrides[selectedIso] = mode;
@@ -2175,6 +2356,7 @@
       if (isMutatingNote) return;
       const txt = document.getElementById('noteText').value.trim();
       if (!txt) { showError('พิมพ์ข้อความโน้ตก่อนนะ'); return; }
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi()) {
         const clean = txt.replace(/\r?\n/g, ' ');
         const cmd = editingNoteId
@@ -2197,14 +2379,11 @@
           return;
         }
         if (Array.isArray(res.notes)) notesList = res.notes;
-        document.getElementById('noteText').value = '';
-        editingNoteId = null;
         if (!wasEditing) {
           isNotePinned = false;
           document.getElementById('btnNotePin').classList.remove('active');
         }
-        document.getElementById('btnSubmitNote').textContent = 'จด';
-        document.getElementById('btnCancelNoteEdit').style.display = 'none';
+        resetNoteEditor(true);
         renderNotesSheet();
         showToast('บันทึกโน้ตแล้ว');
       } catch (err) {
@@ -2216,6 +2395,7 @@
     }
 
     async function handleNoteDone(id) {
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi() || isMutatingNote) return;
       isMutatingNote = true;
       try {
@@ -2225,6 +2405,7 @@
           return;
         }
         if (Array.isArray(res.notes)) notesList = res.notes;
+        if (editingNoteId === id) resetNoteEditor(true);
         renderNotesSheet();
         showToast('ปิดโน้ตแล้ว', id);
       } catch (err) {
@@ -2235,6 +2416,7 @@
     }
 
     async function handleNoteRestore(id) {
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi() || !id || isMutatingNote) return;
       isMutatingNote = true;
       try {
@@ -2245,7 +2427,7 @@
         }
         if (Array.isArray(res.notes)) notesList = res.notes;
         renderNotesSheet();
-        showToast('กู้คืนโน้ตแล้ว');
+        showToast(res.restored !== false ? 'กู้คืนโน้ตแล้ว' : 'ไม่พบโน้ตที่กู้คืนได้');
       } catch (err) {
         showError('กู้คืนไม่สำเร็จ');
       } finally {
@@ -2313,7 +2495,11 @@
       });
 
       document.getElementById('btnAllDay').addEventListener('click', () => {
+        const wasAllDay = isAllDay;
         isAllDay = !isAllDay;
+        if (!wasAllDay && isAllDay) {
+          document.getElementById('evEndDate').value = document.getElementById('evDate').value;
+        }
         syncAllDayUi();
       });
       document.getElementById('btnImportant').addEventListener('click', () => {
@@ -2322,6 +2508,12 @@
         document.getElementById('btnImportant').classList.toggle('active', isImportant);
       });
       document.getElementById('evDate').addEventListener('change', () => {
+        const newDate = document.getElementById('evDate').value;
+        const endEl = document.getElementById('evEndDate');
+        if (endEl && (!endEl.value || endEl.value === lastEvDateVal || endEl.value < newDate)) {
+          endEl.value = newDate;
+        }
+        lastEvDateVal = newDate;
         updateEventDatePill();
         updateEventConflictPreview();
       });
@@ -2344,13 +2536,12 @@
 
       document.getElementById('btnNotePin').addEventListener('click', () => {
         isNotePinned = !isNotePinned;
-        document.getElementById('btnNotePin').classList.toggle('active', isNotePinned);
+        const pinBtn = document.getElementById('btnNotePin');
+        pinBtn.classList.toggle('active', isNotePinned);
+        pinBtn.setAttribute('aria-pressed', isNotePinned ? 'true' : 'false');
       });
       document.getElementById('btnCancelNoteEdit').addEventListener('click', () => {
-        editingNoteId = null;
-        document.getElementById('noteText').value = '';
-        document.getElementById('btnSubmitNote').textContent = 'จด';
-        document.getElementById('btnCancelNoteEdit').style.display = 'none';
+        resetNoteEditor(true);
       });
       document.getElementById('btnSubmitNote').addEventListener('click', handleSaveNote);
 
@@ -2408,21 +2599,24 @@
       if (lp.tab === 'note') openNotesSheet();
       else if (lp.tab === 'event') openEventSheet(null);
 
-      try {
-        if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.init === 'function') {
-          await liff.init({ liffId: LIFF_ID });
-          const inClient = typeof liff.isInClient === 'function' ? liff.isInClient() : true;
-          const loggedIn = typeof liff.isLoggedIn === 'function' ? liff.isLoggedIn() : true;
-          if (!loggedIn && !inClient) {
-            idToken = '';
-            showError('กรุณาเข้าสู่ระบบ LINE เพื่อซิงก์ปฏิทิน', { authRequired: true });
-          } else if (typeof liff.getIDToken === 'function') {
-            idToken = String(liff.getIDToken() || '');
+      liffInitPromise = (async () => {
+        try {
+          if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.init === 'function') {
+            await liff.init({ liffId: LIFF_ID });
+            const inClient = typeof liff.isInClient === 'function' ? liff.isInClient() : true;
+            const loggedIn = typeof liff.isLoggedIn === 'function' ? liff.isLoggedIn() : true;
+            if (!loggedIn && !inClient) {
+              idToken = '';
+              showError('กรุณาเข้าสู่ระบบ LINE เพื่อซิงก์ปฏิทิน', { authRequired: true });
+            } else if (typeof liff.getIDToken === 'function') {
+              idToken = String(liff.getIDToken() || '');
+            }
           }
+        } catch (err) {
+          idToken = '';
         }
-      } catch (err) {
-        idToken = '';
-      }
+      })();
+      await liffInitPromise;
 
       await fetchMonth(viewYear + '-' + pad2(viewMonth), false);
     }
