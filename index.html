@@ -31,6 +31,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
@@ -53,8 +54,9 @@
 
     /* Header (44px) */
     .topbar {
-      height: 44px;
-      flex: 0 0 44px;
+      height: calc(44px + env(safe-area-inset-top, 0px));
+      flex: 0 0 calc(44px + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
       display: flex;
       align-items: stretch;
       border-bottom: 1.5px solid var(--ink);
@@ -368,7 +370,7 @@
       color: var(--ink2);
     }
     .banner.show { display: flex; }
-    .banner.err { background: #FBE9E7; color: var(--danger); position: relative; z-index: 60; }
+    .banner.err { background: #FBE9E7; color: var(--danger); position: relative; z-index: 10; }
     .banner-actions { display: flex; gap: 4px; flex: 0 0 auto; }
     .banner.sync { background: var(--surface); color: var(--muted); }
     .banner.preview { background: #F6EAD7; color: var(--ink); }
@@ -617,11 +619,6 @@
       font-size: 16px;
       font-weight: 800;
     }
-    .select-flat:disabled {
-      background: var(--surface);
-      color: var(--muted);
-      border-color: var(--divider);
-    }
 
     .field {
       display: flex;
@@ -692,7 +689,7 @@
       border: 1px solid var(--day1);
       border-radius: 2px;
       background: #FDEFE8;
-      color: var(--day1);
+      color: #9B3409;
       font-size: 12px;
       font-weight: 700;
     }
@@ -803,7 +800,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--vv-kb-offset, 0px));
       transform: translateX(-50%);
       max-width: 92vw;
       background: var(--ink);
@@ -850,7 +847,7 @@
   <main class="app">
     <header class="topbar">
       <button id="calPrev" class="icon-btn" type="button" aria-label="เดือนก่อน">‹</button>
-      <div id="calMonthTitle" class="month-title">—</div>
+      <div id="calMonthTitle" class="month-title" aria-live="polite">—</div>
       <button id="calNext" class="icon-btn" type="button" aria-label="เดือนถัดไป">›</button>
       <button id="btnOpenNotes" class="notes-btn" type="button">โน้ต (0)</button>
     </header>
@@ -887,7 +884,7 @@
         <span id="holStripName" class="hol-strip-name holiday"></span>
       </div>
 
-      <div id="syncBar" class="banner sync">
+      <div id="syncBar" class="banner sync" role="status" aria-live="polite">
         <span id="syncText">กำลังโหลดข้อมูลเดือนนี้…</span>
         <button id="btnRetrySync" class="mini-btn" type="button" style="display:none;">ลองใหม่</button>
       </div>
@@ -1019,7 +1016,7 @@
       </div>
       <div class="sheet-body">
         <div class="note-add-row">
-          <textarea id="noteText" class="textarea" placeholder="พิมพ์โน้ตที่ต้องจำ…" maxlength="2000"></textarea>
+          <textarea id="noteText" class="textarea" aria-label="ข้อความโน้ต" placeholder="พิมพ์โน้ตที่ต้องจำ…" maxlength="2000"></textarea>
         </div>
         <div id="notesList" class="notes-list"></div>
       </div>
@@ -1375,7 +1372,7 @@
       }
 
       const parsed = parseHolidayOverrides(overridesRaw);
-      // Apply override removals, :O downgrades, and holiday renames BEFORE generating substitute days.
+      // Apply override removals, :O downgrades, and holiday upserts/renames BEFORE generating substitute days.
       Object.keys(parsed.remove).forEach(iso => {
         delete primary[iso];
         delete observances[iso];
@@ -1385,8 +1382,12 @@
         if (!ov) return;
         if (ov.kind === 'observance') {
           delete primary[iso];
-        } else if (ov.kind === 'holiday' && primary[iso] && ov.name) {
-          primary[iso] = Object.assign({}, primary[iso], { name: ov.name, short: ov.short || primary[iso].short });
+        } else if (ov.kind === 'holiday') {
+          if (primary[iso] && ov.name) {
+            primary[iso] = Object.assign({}, primary[iso], { name: ov.name, short: ov.short || primary[iso].short });
+          } else if (iso.slice(0, 4) === String(y)) {
+            primary[iso] = Object.assign({}, ov);
+          }
         }
       });
 
@@ -1486,8 +1487,9 @@
       if (m && m.loaded) {
         return (dd && dd.override) ? dd.override : '';
       }
+      if (Object.prototype.hasOwnProperty.call(localOverrides, iso)) return localOverrides[iso] || '';
       if (dd && dd.override) return dd.override;
-      return localOverrides[iso] || '';
+      return '';
     }
 
     function getShiftForDate(iso, opts) {
@@ -1821,6 +1823,7 @@
         btn.className = cls.join(' ');
         btn.setAttribute('data-iso', iso);
         btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        btn.setAttribute('aria-label', formatShortThaiDate(iso) + ' ' + sh.stamp + (hol ? ' ' + hol.name : '') + (hasEvents ? ' มีนัด' : ''));
         if (isToday) btn.setAttribute('aria-current', 'date');
 
         const top = document.createElement('div');
@@ -1990,6 +1993,8 @@
         pinBtn.className = 'note-pin-btn' + (n.pinned ? ' active' : '');
         pinBtn.setAttribute('data-pin', String(n.id));
         pinBtn.setAttribute('data-pinned', n.pinned ? '1' : '0');
+        pinBtn.setAttribute('aria-pressed', n.pinned ? 'true' : 'false');
+        pinBtn.setAttribute('aria-label', n.pinned ? 'เลิกปักหมุด' : 'ปักหมุด');
         pinBtn.textContent = 'หมุด';
         row.appendChild(pinBtn);
 
@@ -2134,8 +2139,8 @@
       setSyncBar('กำลังโหลดข้อมูล ' + ym + '…', true, false);
       try {
         const data = await postLiffAction('month', { ym: ym }, true);
-        if (seq !== monthFetchSeq) return;
         if (!data || !data.ok) {
+          if (seq !== monthFetchSeq) return;
           const isAuth = handleApiFailure(data, 'โหลดข้อมูลไม่สำเร็จ');
           setSyncBar('โหลดข้อมูล ' + ym + ' ไม่สำเร็จ', true, !isAuth);
           return;
@@ -2150,6 +2155,7 @@
         if (typeof data.holidayOverrides === 'string') holidayOverridesRaw = data.holidayOverrides;
         const hasNotes = Array.isArray(data.notes);
         if (hasNotes) notesList = data.notes;
+        if (seq !== monthFetchSeq) return;
         setSyncBar('', false, false);
         renderCalendar();
         renderInspector();
@@ -2161,7 +2167,9 @@
           const sh = getShiftForDate(selectedIso);
           elById('shiftDateHint').textContent = formatShortThaiDate(selectedIso) + ' · ' + sh.stamp;
           getOvrBtns().forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-ovr') === (sh.override || 'RESET'));
+            const isActive = b.getAttribute('data-ovr') === (sh.override || 'RESET');
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
           });
         }
       } catch (err) {
@@ -2284,7 +2292,9 @@
       elById('shiftDateHint').textContent = formatShortThaiDate(selectedIso) + ' · ' + sh.stamp;
       getOvrBtns().forEach(b => {
         const mode = b.getAttribute('data-ovr');
-        b.classList.toggle('active', mode === (sh.override || 'RESET'));
+        const isActive = mode === (sh.override || 'RESET');
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
       if (!lastFocusedEl && document.activeElement) lastFocusedEl = document.activeElement;
       activeSheetId = 'sheetShift';
@@ -2304,13 +2314,13 @@
     }
 
     function closeAllSheets(force) {
-      if (force !== true && (isMutatingEvent || isMutatingShift)) return;
+      if (force !== true && (isMutatingEvent || isMutatingShift || isMutatingNote)) return;
       resetDeleteConfirm();
       clearSheetErrors();
       if (editingNoteId !== null) resetNoteEditor(true);
       activeSheetId = '';
       getBackdrops().forEach(el => el.classList.remove('show'));
-      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function' && lastFocusedEl.isConnected !== false) {
         try { lastFocusedEl.focus(); } catch (e) {}
       }
       lastFocusedEl = null;
@@ -2381,6 +2391,7 @@
       }
 
       await ensureLiffReady();
+      if (isMutatingEvent) return;
       if (!canCallApi()) {
         if (GAS_API_URL && tokenExpired) { showExpiredSessionError(); return; }
         const cmd = buildOfflineEventCmd(title, dateIso, startTime, endTime, snapAllDay, endDateIso, location, snapImportant, snapRepeat);
@@ -2393,9 +2404,10 @@
       const btn = elById('btnSubmitEvent');
       isMutatingEvent = true;
       btn.disabled = true;
+      let shouldFetchYm = '';
       try {
         const action = snapEditing ? 'event_update' : 'event_create';
-        const effectiveEndDate = (snapAllDay && !isRecurringEv) ? endDateIso : '';
+        const effectiveEndDate = (snapAllDay && !isRecurringEv) ? (endDateIso || (snapEditing ? dateIso : '')) : '';
         const payload = snapEditing
           ? { id: snapEditing.id, title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: snapAllDay, location, isImportant: snapImportant }
           : { title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: snapAllDay, location, isImportant: snapImportant, repeatMode: snapRepeat };
@@ -2404,9 +2416,10 @@
           handleApiFailure(res, 'บันทึกนัดไม่สำเร็จ');
           return;
         }
+        const evEndRaw = (res.event && res.event.endIso) ? res.event.endIso : '';
         const invalidateEnd = snapAllDay
-          ? effectiveEndDate
-          : ((res.event && res.event.endIso) ? res.event.endIso : ((toMins(endTime) <= toMins(startTime)) ? addDaysIso(dateIso, 1) : dateIso));
+          ? (evEndRaw ? addDaysIso(evEndRaw, -1) : (effectiveEndDate || dateIso))
+          : (evEndRaw || ((toMins(endTime) <= toMins(startTime)) ? addDaysIso(dateIso, 1) : dateIso));
         invalidateMonthsForRange(dateIso, invalidateEnd, isRecurringEv);
         if (snapEditing && snapEditing.startIso) {
           const prevEnd = snapEditing.endIso
@@ -2414,14 +2427,20 @@
             : snapEditing.startIso;
           invalidateMonthsForRange(snapEditing.startIso, prevEnd, !!snapEditing.isRecurring);
         }
+        const curYm = viewYear + '-' + pad2(viewMonth);
+        if (!monthCache[curYm] || !monthCache[curYm].loaded) {
+          shouldFetchYm = curYm;
+        }
         closeAllSheets(true);
         showToast(res.conflict ? ('บันทึกแล้ว · ' + res.conflict) : 'บันทึกนัดแล้ว');
-        await fetchMonth(getYmFromIso(snapSelectedIso), true);
       } catch (err) {
         showError('เชื่อมต่อไม่สำเร็จ ลองใหม่อีกทีนะ');
       } finally {
         isMutatingEvent = false;
         btn.disabled = false;
+      }
+      if (shouldFetchYm) {
+        await fetchMonth(shouldFetchYm, true);
       }
     }
 
@@ -2430,6 +2449,7 @@
       const snapEditing = editingEvent;
       const snapSelectedIso = selectedIso;
       await ensureLiffReady();
+      if (isMutatingEvent) return;
       if (!canCallApi()) {
         if (GAS_API_URL && tokenExpired) { showExpiredSessionError(); return; }
         showError('โหมดออฟไลน์ลบผ่านแชทนะ');
@@ -2447,6 +2467,7 @@
       resetDeleteConfirm();
       isMutatingEvent = true;
       if (btn) btn.disabled = true;
+      let shouldFetchYm = '';
       try {
         const res = await postLiffAction('event_delete', { id: snapEditing.id, deleteSeries: !!deleteSeries }, true);
         if (!res || !res.ok) {
@@ -2457,14 +2478,17 @@
           ? (snapEditing.isAllDay ? addDaysIso(snapEditing.endIso, -1) : snapEditing.endIso)
           : (snapEditing.startIso || snapSelectedIso);
         invalidateMonthsForRange(snapEditing.startIso || snapSelectedIso, prevEnd, !!deleteSeries || !!snapEditing.isRecurring);
+        shouldFetchYm = getYmFromIso(snapSelectedIso);
         closeAllSheets(true);
         showToast('ลบนัดแล้ว');
-        await fetchMonth(getYmFromIso(snapSelectedIso), true);
       } catch (err) {
         showError('เชื่อมต่อไม่สำเร็จ');
       } finally {
         isMutatingEvent = false;
         if (btn) btn.disabled = false;
+      }
+      if (shouldFetchYm) {
+        await fetchMonth(shouldFetchYm, true);
       }
     }
 
@@ -2477,6 +2501,7 @@
     async function handleShiftOverride(mode) {
       if (isMutatingShift) return;
       await ensureLiffReady();
+      if (isMutatingShift) return;
       const targetIso = selectedIso;
       if (!canCallApi()) {
         if (GAS_API_URL && tokenExpired) { showExpiredSessionError(); return; }
@@ -2499,6 +2524,7 @@
 
       isMutatingShift = true;
       getOvrBtns().forEach(b => { b.disabled = true; });
+      let shouldFetchYm = '';
       try {
         const res = await postLiffAction('shift_override', { date: targetIso, mode: mode }, true);
         if (!res || !res.ok) {
@@ -2507,16 +2533,21 @@
           return;
         }
         invalidateMonthsForRange(targetIso, addDaysIso(targetIso, 1), false);
+        shouldFetchYm = getYmFromIso(targetIso);
         closeAllSheets(true);
+        renderCalendar();
+        renderInspector();
         const confNote = (res.conflicts && res.conflicts.length) ? ' · มีนัดชนกะ' : '';
         showToast('แก้กะแล้ว' + confNote);
-        await fetchMonth(getYmFromIso(targetIso), true);
       } catch (err) {
         restoreLocalOverride(targetIso, prevLocal);
         showError('เชื่อมต่อไม่สำเร็จ คืนค่าเดิมแล้ว');
       } finally {
         isMutatingShift = false;
         getOvrBtns().forEach(b => { b.disabled = false; });
+      }
+      if (shouldFetchYm) {
+        await fetchMonth(shouldFetchYm, true);
       }
     }
 
@@ -2557,6 +2588,7 @@
           ? ('แก้โน้ต #' + editingNoteId + ' ' + clean)
           : ((isNotePinned ? 'ปักหมุด ' : 'จด ') + clean);
         showPreview(cmd);
+        closeAllSheets(true);
         showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
         return;
       }
@@ -2587,6 +2619,7 @@
       if (!canCallApi()) {
         if (GAS_API_URL && tokenExpired) { showExpiredSessionError(); return; }
         showPreview('เสร็จ ' + id);
+        closeAllSheets(true);
         showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
         return;
       }
@@ -2619,6 +2652,7 @@
       if (!canCallApi()) {
         if (GAS_API_URL && tokenExpired) { showExpiredSessionError(); return; }
         showPreview((pinned ? 'ปัก ' : 'เลิกปัก ') + id);
+        closeAllSheets(true);
         showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
         return;
       }
@@ -2750,6 +2784,7 @@
           if (pinBtn) { handleNotePin(Number(pinBtn.getAttribute('data-pin')), pinBtn.getAttribute('data-pinned') !== '1'); return; }
           const editBtn = e.target.closest('button[data-edit]');
           if (editBtn) {
+            if (isMutatingNote) return;
             const nid = Number(editBtn.getAttribute('data-edit'));
             const note = notesList.find(n => Number(n.id) === nid);
             if (!note) return;
@@ -2764,9 +2799,13 @@
         });
       }
       grid.addEventListener('touchstart', (e) => {
-        if (!e.touches || !e.touches.length) return;
+        if (!e.touches || e.touches.length !== 1) { swipeStartX = null; swipeStartY = null; return; }
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      grid.addEventListener('touchcancel', () => {
+        swipeStartX = null;
+        swipeStartY = null;
       }, { passive: true });
       grid.addEventListener('touchend', (e) => {
         if (swipeStartX === null || !e.changedTouches || !e.changedTouches.length) return;
@@ -2851,6 +2890,10 @@
 
       if (lp.tab === 'note') openNotesSheet();
       else if (lp.tab === 'event') openEventSheet(null);
+
+      if (GAS_API_URL) {
+        setSyncBar('กำลังเชื่อมต่อ LINE…', true, false);
+      }
 
       liffInitPromise = (async () => {
         try {
