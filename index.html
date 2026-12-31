@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>สมมิ้ลค์ — ปฏิทินเวร</title>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" onerror="window.liffLoadFailed=true"></script>
+  <script defer src="https://static.line-scdn.net/liff/edge/2/sdk.js" onerror="window.liffLoadFailed=true"></script>
   <style>
     :root {
       --bg: #FAF9F5;
@@ -23,6 +23,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button { font-family: inherit; margin: 0; }
 
     html, body {
       margin: 0;
@@ -103,6 +104,10 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
     .notes-btn:active { background: var(--divider); }
 
@@ -320,11 +325,6 @@
       background: var(--ink);
       color: #FFFFFF;
     }
-    .btn-flat.accent {
-      background: var(--day1);
-      border-color: var(--day1);
-      color: #FFFFFF;
-    }
     .btn-flat.danger {
       background: var(--bg);
       border-color: var(--danger);
@@ -369,7 +369,8 @@
       color: var(--ink2);
     }
     .banner.show { display: flex; }
-    .banner.err { background: #FBE9E7; color: var(--danger); }
+    .banner.err { background: #FBE9E7; color: var(--danger); position: relative; z-index: 60; }
+    .banner-actions { display: flex; gap: 4px; flex: 0 0 auto; }
     .banner.sync { background: var(--surface); color: var(--muted); }
     .banner.preview { background: #F6EAD7; color: var(--ink); }
     .preview-code {
@@ -425,7 +426,8 @@
     }
     .ev-item:active { background: var(--surface); }
     .ev-time {
-      flex: 0 0 44px;
+      flex: 0 0 52px;
+      white-space: nowrap;
       font-size: 11px;
       font-weight: 800;
       color: var(--ink2);
@@ -596,6 +598,11 @@
       gap: 6px;
       align-items: center;
     }
+    .ev-row-time .chip-btn,
+    .ev-row-meta .chip-btn,
+    .sheet-head-actions .chip-btn {
+      flex: 0 0 auto;
+    }
     .select-flat {
       width: 100%;
       min-height: 44px;
@@ -662,6 +669,10 @@
       cursor: pointer;
       flex: 1 0 auto;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
     .chip-btn.active {
       background: var(--ink);
@@ -705,6 +716,10 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
     .ovr-btn.active {
       background: var(--ink);
@@ -744,6 +759,10 @@
       font-weight: 900;
       cursor: pointer;
       flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
     .note-text {
       flex: 1;
@@ -771,7 +790,12 @@
       font-weight: 800;
       cursor: pointer;
       flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
+    .notes-list { display: flex; flex-direction: column; gap: 6px; }
     .note-pin-btn.active {
       background: var(--day1);
       border-color: var(--day1);
@@ -808,6 +832,10 @@
       padding: 0 10px;
       border-radius: 2px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
     }
   </style>
 </head>
@@ -857,9 +885,9 @@
         <button id="btnRetrySync" class="mini-btn" type="button" style="display:none;">ลองใหม่</button>
       </div>
 
-      <div id="errBar" class="banner err" style="position:relative;z-index:60;">
+      <div id="errBar" class="banner err">
         <span id="errText"></span>
-        <div style="display:flex;gap:4px;flex:0 0 auto;">
+        <div class="banner-actions">
           <button id="btnErrAction" class="mini-btn" type="button" style="display:none;">เข้าสู่ระบบ LINE</button>
           <button id="btnDismissErr" class="mini-btn" type="button">ปิด</button>
         </div>
@@ -918,9 +946,9 @@
             <label class="label" for="evEndDate">ถึงวันที่ (ถ้าหลายวัน)</label>
             <input id="evEndDate" class="input" type="date" min="2000-01-01" max="2100-12-31" />
           </div>
-          <button id="btnAllDay" class="chip-btn" type="button" style="flex:0 0 auto;">ทั้งวัน</button>
+          <button id="btnAllDay" class="chip-btn" type="button">ทั้งวัน</button>
         </div>
-        <div class="ev-row-meta" id="evMetaRow">
+        <div class="ev-row-meta">
           <div id="evRepeatWrap">
             <select id="evRepeat" class="select-flat" aria-label="ทำซ้ำ">
               <option value="NONE">ครั้งเดียว</option>
@@ -928,7 +956,7 @@
               <option value="MONTH_END">สิ้นเดือน</option>
             </select>
           </div>
-          <button id="btnImportant" class="chip-btn alert" type="button" style="flex:0 0 auto;">เตือนก่อน 1 ชม.</button>
+          <button id="btnImportant" class="chip-btn alert" type="button">เตือนก่อน 1 ชม.</button>
         </div>
         <div class="field">
           <label class="label" for="evLocation">สถานที่</label>
@@ -973,7 +1001,7 @@
           <div id="sheetNotesTitle" class="sheet-title">โน้ต</div>
         </div>
         <div class="sheet-head-actions">
-          <button id="btnNotePin" class="chip-btn alert" type="button" aria-pressed="false" style="flex:0 0 auto;">ปักเช้า</button>
+          <button id="btnNotePin" class="chip-btn alert" type="button" aria-pressed="false">ปักเช้า</button>
           <button id="btnCancelNoteEdit" class="btn-flat" type="button" style="display:none;">ยกเลิก</button>
           <button id="btnSubmitNote" class="btn-flat primary" type="button">จด</button>
         </div>
@@ -984,9 +1012,9 @@
       </div>
       <div class="sheet-body">
         <div class="note-add-row">
-          <textarea id="noteText" class="textarea" placeholder="พิมพ์โน้ตที่ต้องจำ…"></textarea>
+          <textarea id="noteText" class="textarea" placeholder="พิมพ์โน้ตที่ต้องจำ…" maxlength="2000"></textarea>
         </div>
-        <div id="notesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="notesList" class="notes-list"></div>
       </div>
     </div>
   </div>
@@ -1001,6 +1029,8 @@
     const LIFF_ID = '2013473051-fr2PcL3e';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbweWDlvaBZsqlaM3e8YX6xOZlsf3RD_bjHabapk_lijc6xKJt-SBeThOeZ99HckVLGXyQ/exec';
     const SHIFT_ANCHOR_ISO = '2027-01-03';
+    const SHIFT_ANCHOR_UTC_MS = Date.UTC(2027, 0, 3);
+    const NOTE_MAX_LEN = 2000;
     const LS_OVERRIDES_KEY = 'SOMMILK_SHIFT_OVERRIDES_V1';
 
     const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -1108,6 +1138,41 @@
     let toastTimer = null;
     let swipeStartX = null;
     let swipeStartY = null;
+    let renderedCalYm = '';
+    const els = {};
+
+    function elById(id) {
+      return els[id] || document.getElementById(id);
+    }
+
+    function cacheEls() {
+      [
+        'calPrev', 'calNext', 'calMonthTitle', 'calGrid', 'btnOpenNotes',
+        'inspDate', 'inspStamp', 'inspSub', 'btnOpenShift', 'btnOpenNewEvent',
+        'holStrip', 'holStripBadge', 'holStripName',
+        'syncBar', 'syncText', 'btnRetrySync',
+        'errBar', 'errText', 'btnErrAction', 'btnDismissErr',
+        'previewBar', 'previewCmd', 'btnCopyPreview', 'eventsList',
+        'sheetEvent', 'btnCloseEvent', 'evDateToggle', 'sheetEventTitle', 'evDatePillText',
+        'btnDeleteSeries', 'btnDeleteEvent', 'btnSubmitEvent',
+        'sheetEventErr', 'sheetEventErrText', 'btnSheetEventErrAction',
+        'evDateRow', 'evDate', 'evTitle', 'evTimeRow', 'evStartWrap', 'evStart',
+        'evEndWrap', 'evEnd', 'evEndDateWrap', 'evEndDate', 'btnAllDay',
+        'evRepeatWrap', 'evRepeat', 'btnImportant', 'evLocation', 'conflictBar',
+        'sheetShift', 'btnCloseShift', 'sheetShiftErr', 'sheetShiftErrText', 'btnSheetShiftErrAction',
+        'shiftDateHint',
+        'sheetNotes', 'btnCloseNotes', 'sheetNotesTitle', 'btnNotePin', 'btnCancelNoteEdit', 'btnSubmitNote',
+        'sheetNotesErr', 'sheetNotesErrText', 'btnSheetNotesErrAction', 'noteText', 'notesList',
+        'toast', 'toastText', 'toastUndo'
+      ].forEach(id => {
+        els[id] = document.getElementById(id);
+      });
+    }
+
+    function isoToUtcMs(iso) {
+      if (!iso || typeof iso !== 'string' || iso.length < 10) return NaN;
+      return Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+    }
 
     function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -1236,7 +1301,7 @@
           return;
         }
         if (!name) return;
-        const shortName = parts[2] || name.replace(/^วัน/, '').slice(0, 8);
+        const shortName = parts[2] || name;
         const kind = parts[3] ? normalizeKind(parts[3]) : 'holiday';
         out.upsert[iso] = { name: name, short: shortName, kind: kind, isSub: false };
         delete out.remove[iso];
@@ -1255,12 +1320,12 @@
       return copy;
     }
 
-    function getThaiHolidaysForYear(year, overridesRaw) {
+    function getThaiHolidaysMapRef(year, overridesRaw) {
       const y = Number(year);
       if (!Number.isInteger(y) || y < 2000 || y > 2100) return {};
       const memoKey = y + '|' + (overridesRaw === undefined || overridesRaw === null ? '' : String(overridesRaw));
       if (thaiHolidaysMemo.has(memoKey)) {
-        return cloneHolidayMap(thaiHolidaysMemo.get(memoKey));
+        return thaiHolidaysMemo.get(memoKey);
       }
       const primary = {};
       const observances = {};
@@ -1376,21 +1441,25 @@
         const oldestKey = thaiHolidaysMemo.keys().next().value;
         thaiHolidaysMemo.delete(oldestKey);
       }
-      thaiHolidaysMemo.set(memoKey, cloneHolidayMap(map));
-      return map;
+      const stored = cloneHolidayMap(map);
+      thaiHolidaysMemo.set(memoKey, stored);
+      return stored;
+    }
+
+    function getThaiHolidaysForYear(year, overridesRaw) {
+      const ref = getThaiHolidaysMapRef(year, overridesRaw);
+      return cloneHolidayMap(ref);
     }
 
     function getThaiHolidayForIso(iso) {
       if (!isValidIsoDate(iso)) return null;
       const y = Number(iso.slice(0, 4));
-      return getThaiHolidaysForYear(y, holidayOverridesRaw)[iso] || null;
+      return getThaiHolidaysMapRef(y, holidayOverridesRaw)[iso] || null;
     }
 
     function getBaseShiftType(iso) {
       if (!isValidIsoDate(iso) || iso < SHIFT_ANCHOR_ISO) return 'OFF';
-      const a = SHIFT_ANCHOR_ISO.split('-').map(Number);
-      const b = iso.split('-').map(Number);
-      const diff = Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+      const diff = Math.round((isoToUtcMs(iso) - SHIFT_ANCHOR_UTC_MS) / 86400000);
       const mod = ((diff % 4) + 4) % 4;
       if (mod === 0) return 'DAY1';
       if (mod === 1) return 'DAY2';
@@ -1403,26 +1472,23 @@
       return (m && m.days && m.days[iso]) ? m.days[iso] : null;
     }
 
-    function getOverrideForDate(iso) {
-      const ym = getYmFromIso(iso);
-      const m = monthCache[ym];
+    function getOverrideForDate(iso, monthEntryOpt) {
+      const m = monthEntryOpt !== undefined ? monthEntryOpt : monthCache[getYmFromIso(iso)];
+      const dd = (m && m.days && m.days[iso]) ? m.days[iso] : null;
       if (m && m.loaded) {
-        const dd = (m.days && m.days[iso]) ? m.days[iso] : null;
         return (dd && dd.override) ? dd.override : '';
       }
-      const dd = getDayData(iso);
       if (dd && dd.override) return dd.override;
       return localOverrides[iso] || '';
     }
 
     function getShiftForDate(iso) {
       const base = getBaseShiftType(iso);
-      const ovr = getOverrideForDate(iso);
+      const m = monthCache[getYmFromIso(iso)];
+      const dd = (m && m.days && m.days[iso]) ? m.days[iso] : null;
+      const ovr = getOverrideForDate(iso, m);
       const effective = ovr || base;
       const prevIso = addDaysIso(iso, -1);
-      const ym = getYmFromIso(iso);
-      const m = monthCache[ym];
-      const dd = getDayData(iso);
       let endedOvernight;
       if (dd && typeof dd.endedOvernight === 'boolean') {
         endedOvernight = dd.endedOvernight;
@@ -1643,12 +1709,12 @@
     }
 
     function showToast(msg, undoNoteId) {
-      const el = document.getElementById('toast');
-      const txt = document.getElementById('toastText');
-      const btn = document.getElementById('toastUndo');
+      const el = elById('toast');
+      const txt = elById('toastText');
+      const btn = elById('toastUndo');
       if (txt) txt.textContent = msg || '';
       lastUndoNoteId = undoNoteId || null;
-      if (btn) btn.style.display = lastUndoNoteId ? 'inline-block' : 'none';
+      if (btn) btn.style.display = lastUndoNoteId ? 'inline-flex' : 'none';
       if (el) el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
@@ -1657,13 +1723,34 @@
       }, 4000);
     }
 
+    function selectCalendarDate(iso) {
+      if (!iso) return;
+      if (iso === selectedIso) {
+        openEventSheet(null);
+        return;
+      }
+      const prevIso = selectedIso;
+      selectedIso = iso;
+      const curYm = viewYear + '-' + pad2(viewMonth);
+      const grid = elById('calGrid');
+      if (renderedCalYm === curYm && grid && typeof grid.querySelector === 'function') {
+        const prevEl = grid.querySelector('[data-iso="' + prevIso + '"]');
+        if (prevEl && prevEl.classList) prevEl.classList.remove('selected');
+        const nextEl = grid.querySelector('[data-iso="' + iso + '"]');
+        if (nextEl && nextEl.classList) nextEl.classList.add('selected');
+      } else {
+        renderCalendar();
+      }
+      renderInspector();
+    }
+
     function renderCalendar() {
-      const title = document.getElementById('calMonthTitle');
+      const title = elById('calMonthTitle');
       if (title) title.textContent = THAI_MONTHS[viewMonth - 1] + ' ' + (viewYear + 543);
-      const grid = document.getElementById('calGrid');
+      const grid = elById('calGrid');
       if (!grid) return;
 
-      const holidays = getThaiHolidaysForYear(viewYear, holidayOverridesRaw);
+      const holidays = getThaiHolidaysMapRef(viewYear, holidayOverridesRaw);
       const firstDow = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay();
       const daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
       const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
@@ -1723,20 +1810,12 @@
           btn.appendChild(tri);
         }
 
-        btn.addEventListener('click', () => {
-          if (iso === selectedIso) {
-            openEventSheet(null);
-          } else {
-            selectedIso = iso;
-            renderCalendar();
-            renderInspector();
-          }
-        });
         frag.appendChild(btn);
       }
 
       grid.innerHTML = '';
       grid.appendChild(frag);
+      renderedCalYm = viewYear + '-' + pad2(viewMonth);
     }
 
     function renderInspector() {
@@ -1807,7 +1886,6 @@
           body.appendChild(locDiv);
         }
         btn.appendChild(body);
-        btn.addEventListener('click', () => openEventSheet(ev));
         frag.appendChild(btn);
       });
       list.innerHTML = '';
@@ -1854,7 +1932,6 @@
         doneBtn.setAttribute('data-done', String(n.id));
         doneBtn.setAttribute('aria-label', 'เสร็จ');
         doneBtn.textContent = '✓';
-        doneBtn.addEventListener('click', () => handleNoteDone(n.id));
         row.appendChild(doneBtn);
 
         const textBtn = document.createElement('button');
@@ -1862,15 +1939,6 @@
         textBtn.className = 'note-text';
         textBtn.setAttribute('data-edit', String(n.id));
         textBtn.textContent = n.content || '';
-        textBtn.addEventListener('click', () => {
-          editingNoteId = n.id;
-          document.getElementById('noteText').value = n.content;
-          document.getElementById('sheetNotesTitle').textContent = 'แก้โน้ต';
-          document.getElementById('btnSubmitNote').textContent = 'บันทึก';
-          document.getElementById('btnCancelNoteEdit').style.display = 'inline-flex';
-          document.getElementById('btnNotePin').style.display = 'none';
-          document.getElementById('noteText').focus();
-        });
         row.appendChild(textBtn);
 
         const pinBtn = document.createElement('button');
@@ -1879,21 +1947,12 @@
         pinBtn.setAttribute('data-pin', String(n.id));
         pinBtn.setAttribute('data-pinned', n.pinned ? '1' : '0');
         pinBtn.textContent = 'หมุด';
-        pinBtn.addEventListener('click', () => handleNotePin(n.id, !n.pinned));
         row.appendChild(pinBtn);
 
         frag.appendChild(row);
       });
       list.innerHTML = '';
       list.appendChild(frag);
-    }
-
-    function escapeHtml(str) {
-      return String(str === undefined || str === null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     function isJwtExpired(tok) {
@@ -1905,7 +1964,7 @@
         if (typeof atob !== 'function') return false;
         const payload = JSON.parse(atob(b64));
         if (payload && typeof payload.exp === 'number') {
-          return Date.now() >= payload.exp * 1000;
+          return Date.now() + 10000 >= payload.exp * 1000;
         }
       } catch (e) {}
       return false;
@@ -2023,6 +2082,7 @@
           loaded: true
         };
         pruneLocalOverridesForMonth(ym);
+        if (data.serverNowIso && isValidIsoDate(data.serverNowIso)) todayIso = data.serverNowIso;
         if (typeof data.holidayOverrides === 'string') holidayOverridesRaw = data.holidayOverrides;
         if (Array.isArray(data.notes)) notesList = data.notes;
         setSyncBar('', false, false);
@@ -2111,10 +2171,10 @@
         isImportant = false;
         document.getElementById('btnImportant').classList.remove('active');
       }
-      const showEndDate = isAllDay && repeatMode === 'NONE';
-      document.getElementById('evEndDateWrap').style.display = showEndDate ? 'flex' : 'none';
-      if (showEndDate && !document.getElementById('evEndDate').value) {
-        document.getElementById('evEndDate').value = document.getElementById('evDate').value;
+      const showEndDate = isAllDay && repeatMode === 'NONE' && !(editingEvent && editingEvent.isRecurring);
+      elById('evEndDateWrap').style.display = showEndDate ? 'flex' : 'none';
+      if (showEndDate && !elById('evEndDate').value) {
+        elById('evEndDate').value = elById('evDate').value;
       }
       updateEventConflictPreview();
     }
@@ -2211,7 +2271,8 @@
       const location = document.getElementById('evLocation').value.trim();
       if (!title) { showError('ใส่ชื่อนัดก่อนนะ'); return; }
       if (!isValidIsoDate(dateIso)) { showError('วันที่ไม่ถูกต้อง'); return; }
-      if (isAllDay && repeatMode === 'NONE' && endDateIso) {
+      const isRecurringEv = repeatMode !== 'NONE' || !!(editingEvent && editingEvent.isRecurring);
+      if (isAllDay && !isRecurringEv && endDateIso) {
         if (!isValidIsoDate(endDateIso) || endDateIso < dateIso) {
           showError('วันที่สิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น');
           return;
@@ -2240,7 +2301,7 @@
       btn.disabled = true;
       try {
         const action = editingEvent ? 'event_update' : 'event_create';
-        const effectiveEndDate = (isAllDay && repeatMode === 'NONE') ? endDateIso : '';
+        const effectiveEndDate = (isAllDay && !isRecurringEv) ? endDateIso : '';
         const payload = editingEvent
           ? { id: editingEvent.id, title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: isAllDay, location, isImportant }
           : { title, date: dateIso, endDate: effectiveEndDate, startTime, endTime, allDay: isAllDay, location, isImportant, repeatMode };
@@ -2307,17 +2368,24 @@
       }
     }
 
+    function restoreLocalOverride(iso, prevVal) {
+      if (prevVal) localOverrides[iso] = prevVal;
+      else delete localOverrides[iso];
+      saveLocalOverrides();
+    }
+
     async function handleShiftOverride(mode) {
       if (isMutatingShift) return;
       if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
-      const prevLocal = localOverrides[selectedIso];
-      if (mode === 'RESET') delete localOverrides[selectedIso];
-      else localOverrides[selectedIso] = mode;
+      const targetIso = selectedIso;
+      const prevLocal = localOverrides[targetIso];
+      if (mode === 'RESET') delete localOverrides[targetIso];
+      else localOverrides[targetIso] = mode;
       saveLocalOverrides();
 
       if (!canCallApi()) {
         const labelMap = { RESET: 'ปกติ', DAY1: 'เช้า', DAY2: 'ดึก', HIRE: 'จ้างเวร', LEAVE: 'พักผ่อน', OFF: 'หยุด' };
-        showPreview('แก้เวร ' + selectedIso + ' ' + (labelMap[mode] || mode));
+        showPreview('แก้เวร ' + targetIso + ' ' + (labelMap[mode] || mode));
         renderCalendar();
         renderInspector();
         closeAllSheets();
@@ -2328,23 +2396,19 @@
       isMutatingShift = true;
       document.querySelectorAll('.ovr-btn').forEach(b => { b.disabled = true; });
       try {
-        const res = await postLiffAction('shift_override', { date: selectedIso, mode: mode });
+        const res = await postLiffAction('shift_override', { date: targetIso, mode: mode });
         if (!res || !res.ok) {
-          if (prevLocal) localOverrides[selectedIso] = prevLocal;
-          else delete localOverrides[selectedIso];
-          saveLocalOverrides();
+          restoreLocalOverride(targetIso, prevLocal);
           showError((res && res.error) || 'แก้กะไม่สำเร็จ', { authRequired: !!(res && res.code === 401) });
           return;
         }
-        invalidateMonthsForRange(selectedIso, addDaysIso(selectedIso, 1), false);
+        invalidateMonthsForRange(targetIso, addDaysIso(targetIso, 1), false);
         closeAllSheets();
         const confNote = (res.conflicts && res.conflicts.length) ? ' · มีนัดชนกะ' : '';
         showToast('แก้กะแล้ว' + confNote);
         await fetchMonth(getYmFromIso(selectedIso), true);
       } catch (err) {
-        if (prevLocal) localOverrides[selectedIso] = prevLocal;
-        else delete localOverrides[selectedIso];
-        saveLocalOverrides();
+        restoreLocalOverride(targetIso, prevLocal);
         showError('เชื่อมต่อไม่สำเร็จ คืนค่าเดิมแล้ว');
       } finally {
         isMutatingShift = false;
@@ -2354,8 +2418,9 @@
 
     async function handleSaveNote() {
       if (isMutatingNote) return;
-      const txt = document.getElementById('noteText').value.trim();
+      const txt = elById('noteText').value.trim();
       if (!txt) { showError('พิมพ์ข้อความโน้ตก่อนนะ'); return; }
+      if (txt.length > NOTE_MAX_LEN) { showError('ข้อความโน้ตยาวเกิน 2,000 ตัวอักษรนะ'); return; }
       if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
       if (!canCallApi()) {
         const clean = txt.replace(/\r?\n/g, ' ');
@@ -2396,7 +2461,12 @@
 
     async function handleNoteDone(id) {
       if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
-      if (!canCallApi() || isMutatingNote) return;
+      if (!canCallApi()) {
+        showPreview('เสร็จ ' + id);
+        showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
+        return;
+      }
+      if (isMutatingNote) return;
       isMutatingNote = true;
       try {
         const res = await postLiffAction('note_done', { id: id });
@@ -2436,7 +2506,13 @@
     }
 
     async function handleNotePin(id, pinned) {
-      if (!canCallApi() || isMutatingNote) return;
+      if (liffInitPromise) { try { await liffInitPromise; } catch (e) {} }
+      if (!canCallApi()) {
+        showPreview((pinned ? 'ปัก ' : 'เลิกปัก ') + id);
+        showToast('โหมดออฟไลน์: คัดลอกคำสั่งส่งแชทแทนนะ');
+        return;
+      }
+      if (isMutatingNote) return;
       isMutatingNote = true;
       try {
         const res = await postLiffAction('note_pin', { id: id, pinned: pinned });
@@ -2545,8 +2621,47 @@
       });
       document.getElementById('btnSubmitNote').addEventListener('click', handleSaveNote);
 
-      // Swipe month on calendar grid
-      const grid = document.getElementById('calGrid');
+      // Swipe month on calendar grid + event delegation
+      const grid = elById('calGrid');
+      grid.addEventListener('click', (e) => {
+        if (!e || !e.target || typeof e.target.closest !== 'function') return;
+        const cell = e.target.closest('button[data-iso]');
+        if (!cell) return;
+        selectCalendarDate(cell.getAttribute('data-iso'));
+      });
+      const eventsListEl = elById('eventsList');
+      if (eventsListEl) {
+        eventsListEl.addEventListener('click', (e) => {
+          if (!e || !e.target || typeof e.target.closest !== 'function') return;
+          const item = e.target.closest('button[data-idx]');
+          if (!item) return;
+          const ev = getEventsForDate(selectedIso)[Number(item.getAttribute('data-idx'))];
+          if (ev) openEventSheet(ev);
+        });
+      }
+      const notesListEl = elById('notesList');
+      if (notesListEl) {
+        notesListEl.addEventListener('click', (e) => {
+          if (!e || !e.target || typeof e.target.closest !== 'function') return;
+          const doneBtn = e.target.closest('button[data-done]');
+          if (doneBtn) { handleNoteDone(Number(doneBtn.getAttribute('data-done'))); return; }
+          const pinBtn = e.target.closest('button[data-pin]');
+          if (pinBtn) { handleNotePin(Number(pinBtn.getAttribute('data-pin')), pinBtn.getAttribute('data-pinned') !== '1'); return; }
+          const editBtn = e.target.closest('button[data-edit]');
+          if (editBtn) {
+            const nid = Number(editBtn.getAttribute('data-edit'));
+            const note = notesList.find(n => Number(n.id) === nid);
+            if (!note) return;
+            editingNoteId = note.id;
+            elById('noteText').value = note.content;
+            elById('sheetNotesTitle').textContent = 'แก้โน้ต';
+            elById('btnSubmitNote').textContent = 'บันทึก';
+            elById('btnCancelNoteEdit').style.display = 'inline-flex';
+            elById('btnNotePin').style.display = 'none';
+            elById('noteText').focus();
+          }
+        });
+      }
       grid.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches.length) return;
         swipeStartX = e.touches[0].clientX;
@@ -2582,7 +2697,20 @@
       });
     }
 
+    async function waitForLiffSdk() {
+      if (typeof liff !== 'undefined' || window.liffLoadFailed) return;
+      if (document.readyState === 'complete') return;
+      await new Promise((resolve) => {
+        const done = () => resolve();
+        if (typeof window.addEventListener === 'function') {
+          window.addEventListener('load', done, { once: true });
+        }
+        setTimeout(done, 4000);
+      });
+    }
+
     async function init() {
+      cacheEls();
       localOverrides = loadLocalOverrides();
       const lp = readLaunchParams();
       if (lp.date) {
@@ -2601,6 +2729,7 @@
 
       liffInitPromise = (async () => {
         try {
+          await waitForLiffSdk();
           if (!window.liffLoadFailed && typeof liff !== 'undefined' && liff && typeof liff.init === 'function') {
             await liff.init({ liffId: LIFF_ID });
             const inClient = typeof liff.isInClient === 'function' ? liff.isInClient() : true;
