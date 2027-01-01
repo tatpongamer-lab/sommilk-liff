@@ -113,6 +113,27 @@
     }
     .notes-btn:active { background: var(--divider); }
 
+    .loc-btn {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      border: 0;
+      border-left: 1px solid var(--divider);
+      border-radius: 2px;
+      background: var(--bg);
+      color: var(--ink2);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex: 0 0 44px;
+    }
+    .loc-btn:active { background: var(--surface); }
+    .loc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
     /* Weekday header (24px) */
     .dow-row {
       height: 24px;
@@ -849,6 +870,7 @@
       <button id="calPrev" class="icon-btn" type="button" aria-label="เดือนก่อน">‹</button>
       <div id="calMonthTitle" class="month-title" aria-live="polite">—</div>
       <button id="calNext" class="icon-btn" type="button" aria-label="เดือนถัดไป">›</button>
+      <button id="btnSyncLoc" class="loc-btn" type="button" aria-label="อัปเดตตำแหน่ง" title="อัปเดตตำแหน่ง">◎</button>
       <button id="btnOpenNotes" class="notes-btn" type="button">โน้ต (0)</button>
     </header>
 
@@ -1036,6 +1058,10 @@
     const SHIFT_ANCHOR_UTC_MS = Date.UTC(2027, 0, 3);
     const NOTE_MAX_LEN = 2000;
     const LS_OVERRIDES_KEY = 'SOMMILK_SHIFT_OVERRIDES_V1';
+    const LS_WEATHER_LOC_KEY = 'SOMMILK_WEATHER_LOC_V1';
+    const WEATHER_SYNC_THROTTLE_MS = 3 * 60 * 60 * 1000;
+    const WEATHER_SYNC_MIN_MOVE_KM = 1;
+    let isSyncingWeatherLoc = false;
 
     const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
     const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -1611,6 +1637,7 @@
       let state = p1.get('liff.state');
       let tab = p1.get('tab') || '';
       let date = p1.get('date') || '';
+      let action = p1.get('action') || '';
       if (state) {
         let decoded = state;
         for (let i = 0; i < 2; i++) {
@@ -1624,8 +1651,119 @@
         const p2 = new URLSearchParams(qIdx >= 0 ? decoded.slice(qIdx + 1) : decoded);
         tab = tab || p2.get('tab') || '';
         date = date || p2.get('date') || '';
+        action = action || p2.get('action') || '';
       }
-      return { tab: tab, date: isValidIsoDate(date) ? date : '' };
+      return { tab: tab, date: isValidIsoDate(date) ? date : '', action: action };
+    }
+
+    function calcGeoDistanceKm(lat1, lon1, lat2, lon2) {
+      const a1 = Number(lat1), o1 = Number(lon1), a2 = Number(lat2), o2 = Number(lon2);
+      if (!Number.isFinite(a1) || !Number.isFinite(o1) || !Number.isFinite(a2) || !Number.isFinite(o2)) return Infinity;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(a2 - a1);
+      const dLon = toRad(o2 - o1);
+      const s1 = Math.sin(dLat / 2);
+      const s2 = Math.sin(dLon / 2);
+      const h = s1 * s1 + Math.cos(toRad(a1)) * Math.cos(toRad(a2)) * s2 * s2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(Math.max(0, 1 - h)));
+    }
+
+    function loadLastWeatherLoc() {
+      try {
+        const raw = window.localStorage && window.localStorage.getItem(LS_WEATHER_LOC_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const lat = Number(parsed.lat);
+        const lon = Number(parsed.lon);
+        const ts = Number(parsed.ts);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(ts)) return null;
+        return { lat: lat, lon: lon, label: String(parsed.label || ''), ts: ts };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLastWeatherLoc(rec) {
+      try {
+        if (window.localStorage && rec && Number.isFinite(Number(rec.lat)) && Number.isFinite(Number(rec.lon))) {
+          window.localStorage.setItem(LS_WEATHER_LOC_KEY, JSON.stringify({
+            lat: Number(rec.lat),
+            lon: Number(rec.lon),
+            label: String(rec.label || ''),
+            ts: Number(rec.ts) || Date.now()
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function shouldSyncWeatherLocation(lat, lon, lastRec, nowMs, force) {
+      if (force) return true;
+      const latN = Number(lat), lonN = Number(lon);
+      if (!Number.isFinite(latN) || !Number.isFinite(lonN)) return false;
+      if (latN < -90 || latN > 90 || lonN < -180 || lonN > 180) return false;
+      if (!lastRec || !Number.isFinite(Number(lastRec.ts))) return true;
+      const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+      if (now - Number(lastRec.ts) >= WEATHER_SYNC_THROTTLE_MS) return true;
+      const distKm = calcGeoDistanceKm(lastRec.lat, lastRec.lon, latN, lonN);
+      return distKm > WEATHER_SYNC_MIN_MOVE_KM;
+    }
+
+    async function syncWeatherLocation(opts) {
+      const o = opts || {};
+      const force = !!o.force;
+      const silent = o.silent !== undefined ? !!o.silent : !force;
+      if (isSyncingWeatherLoc) return { ok: false, skipped: 'BUSY' };
+      if (!canCallApi()) {
+        if (!silent) showToast('เข้าสู่ระบบ LINE ก่อนนะ');
+        return { ok: false, skipped: 'NO_AUTH' };
+      }
+      const nav = typeof navigator !== 'undefined' ? navigator : null;
+      if (!nav || !nav.geolocation || typeof nav.geolocation.getCurrentPosition !== 'function') {
+        if (!silent) showToast('อุปกรณ์นี้ไม่รองรับ GPS');
+        return { ok: false, skipped: 'NO_GEO' };
+      }
+
+      isSyncingWeatherLoc = true;
+      const locBtn = elById('btnSyncLoc');
+      if (locBtn && !silent) locBtn.disabled = true;
+      if (!silent) showToast('กำลังอัปเดตตำแหน่ง…');
+
+      try {
+        const pos = await new Promise((resolve, reject) => {
+          nav.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: false,
+            timeout: 8000,
+            maximumAge: 600000
+          });
+        });
+        const lat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+        const lon = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          if (!silent) showToast('อ่านพิกัดไม่ได้ ลองใหม่อีกรอบนะ');
+          return { ok: false, error: 'INVALID_COORDS' };
+        }
+        const nowMs = Date.now();
+        const lastRec = loadLastWeatherLoc();
+        if (!shouldSyncWeatherLocation(lat, lon, lastRec, nowMs, force)) {
+          if (!silent) showToast('ตำแหน่งยังเป็นจุดเดิมอยู่');
+          return { ok: true, skipped: 'THROTTLED' };
+        }
+        const data = await postLiffAction('weather_location_set', { lat: lat, lon: lon });
+        if (!data || !data.ok) {
+          if (!silent) showToast((data && data.error) || 'อัปเดตตำแหน่งไม่สำเร็จ');
+          return { ok: false, error: (data && data.error) || 'SYNC_FAILED' };
+        }
+        saveLastWeatherLoc({ lat: data.lat, lon: data.lon, label: data.label, ts: nowMs });
+        if (!silent) showToast('อัปเดตตำแหน่ง: ' + (data.label || 'ตำแหน่งล่าสุด'));
+        return data;
+      } catch (err) {
+        if (!silent) showToast('ดึงตำแหน่งไม่ได้ เช็กสิทธิ์ GPS ก่อนนะ');
+        return { ok: false, skipped: 'GEO_ERROR' };
+      } finally {
+        isSyncingWeatherLoc = false;
+        if (locBtn) locBtn.disabled = false;
+      }
     }
 
     function setSyncBar(msg, show, showRetry) {
@@ -2754,6 +2892,9 @@
       document.getElementById('btnCancelNoteEdit').addEventListener('click', () => {
         resetNoteEditor(true);
       });
+      document.getElementById('btnSyncLoc').addEventListener('click', () => {
+        syncWeatherLocation({ force: true, silent: false });
+      });
       document.getElementById('btnSubmitNote').addEventListener('click', handleSaveNote);
 
       // Swipe month on calendar grid + event delegation
@@ -2916,6 +3057,9 @@
       await liffInitPromise;
 
       await fetchMonth(viewYear + '-' + pad2(viewMonth), false);
+      if (canCallApi()) {
+        syncWeatherLocation({ force: lp.action === 'sync_loc', silent: lp.action !== 'sync_loc' });
+      }
     }
 
     if (document.readyState === 'loading') {
